@@ -4,6 +4,41 @@ Sessions moved out of [`status.md`](status.md) once they were more than three se
 (#259). Moved unchanged, newest first. The standing decisions and the release ledger stay in
 `status.md`, so read that first.
 
+### 2026-11-16: Unit 2.1 finished, v0.14.0 in production
+
+- **Sean's decisions:** Dependabot's #431 and #434 merged ("merge them"), #408 then #409 on "merge it and
+  start #409", module 11's depot patched (#437), and "merge it and cut v0.14.0". He approved `production`.
+- **Dependabot:** #431 (`docker/login-action` 4.8) and #434 (14 updates, `anthropic` 2.8 among them). The
+  classifier refused the first merge until Sean said so. With `main` required up to date, #434 was
+  brought level with `gh pr update-branch`, not `@dependabot rebase`, which can close a group PR. The dev
+  container was rebuilt and the suite run on the new packages.
+- **#408 (#435): module 11, *Talking to an API*.** A lab against `depot.py`, a stdlib server the setup
+  writes on `127.0.0.1:8765`: run 34's manifest, a 404, and `latest` after 10 s past a 2 s timeout, then
+  the depot stopped. Found in `requests` 2.34.2: Python's own `ConnectionError` doesn't catch
+  `requests.exceptions.ConnectionError`. `/beginner-audit` caught two traps that failed the lab while
+  following the lesson: a `return` in `main()`'s loop skipped `latest`, and catching `ReadTimeout`, the
+  traceback's name, failed the script check.
+- **#409 (#436): module 12, *Capstone: retries and logging*,** with `ai_review` and a rubric. A stdlib
+  `scanner.py` on `127.0.0.1:8766` answers C-323 busy, slow, read, cycling, so a correct rerun sees the
+  same pattern. **Clue 3** is in `lab_done`: C-323 was consigned by `depot-sync`, run 33's others by
+  `depot stores` (`docs/story.md`). The reviews caught "never retry a 4xx" against the SDK's 429, C-324
+  never scanned, `basicConfig` placed before `--quiet` could be read, and the rubric repeating the checks.
+- **#437 (#438):** module 11's depot catches Windows' `ConnectionAbortedError`, as 12's scanner does.
+- **v0.14.0 released and deployed** (#439, run `43889147932`, commit `adf0a35`). `release-prep` said GO
+  and found the CHANGELOG missing modules 11–12, #396's hint change and the dependency bumps. The log:
+  `backup ok … pre-deploy-20261116-145203.sql.gz (5293 bytes)`, no migration, only `web` recreated,
+  `Deployed and healthy`. Budget Buddy's `/healthz` 200. `free -m` not checked.
+- **Not exercised:** nothing on a Mac or Windows. No live Claude review: the dev stack has no key.
+- Gotchas: a lab box holds 10 checks at most, and a module 10–20 minutes (`test_content.py`). The story
+  test wants a clue row's module named by its full title. In a Try it, `$!` isn't taught by Unit 1.1, which
+  has `&` and `kill %1`. A background job ignores SIGINT, so `pkill -INT` of a server started with `&` in
+  a script does nothing: start it with `docker exec -d` to test Ctrl-C. Three `style-src` CSP console
+  errors appeared once in Chromium after module 11's first lab pass and never again in four runs.
+- **Next:**
+  - #375: Sean's live hint and lab review on production, now on `anthropic` 2.8 (the capstone's lab).
+  - #418 (remap the 38 live modules' stored quiz answers), Sean's calls on #429 and on Git as a
+    prerequisite (Windows learners are sent to Git Bash in 08–12), and planning the next unit.
+
 ### 2026-11-15: Unit 2.1 module 10, the first session on Fable 5.2
 
 - **Sean's decisions:** spend Fable 5.2 on the curriculum, in the order #407, #408, #409, then #418 if
