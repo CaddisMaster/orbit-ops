@@ -821,6 +821,7 @@ NEEDS = {
         "starting it on a Mac or Windows": "**On a Mac or Windows, starting Docker Desktop starts the engine.**",
         "Git Bash on Windows": "**Run `docker` in Git Bash, as in Unit 2.1.**",
         "not a TTY: PowerShell or winpty": "**On Windows, if Git Bash says `the input device is not a TTY`, run that command in PowerShell, or put `winpty` in front of `docker`.**",
+        "MSYS_NO_PATHCONV in Git Bash": "**On Windows, run `export MSYS_NO_PATHCONV=1` in Git Bash before using Docker.**",
         "no tag means latest": "**A name with no tag means the tag `latest`**",
         "os-release names the distribution": "**`/etc/os-release` is the file that names a Linux system's distribution, so inside an Alpine container it says Alpine**",
         "uname -s names the kernel": "**`uname -s`, which names the kernel, says `Linux` inside a container on any computer.**",
@@ -1129,3 +1130,13 @@ def test_lessons_say_when_the_console_lacks_something(module):
             if re.search(pattern, text, flags=re.M):
                 assert "station console" in text, f"{module.slug}: mentions {what}, which the console lacks, without saying so"
     assert "doesn't have `less`" not in module.body_html and "have <code>less</code> yet" not in module.body_html
+
+
+@pytest.mark.criterion(459, "A Git Bash user can run module 01's Try it")
+def test_module_01_tells_git_bash_users_about_msys_no_pathconv():
+    # Try it's `cat /etc/os-release` reaches the container as a Windows path without it.
+    module = real_catalog().modules["what-a-container-is"]
+    installing = next(s for s in _sections(module) if 'id="sec-installing-docker"' in s)
+    text = _text(installing, code_blocks=False)
+    assert "export MSYS_NO_PATHCONV=1" in text
+    assert "rewrites any argument that starts with / into a Windows path" in text
