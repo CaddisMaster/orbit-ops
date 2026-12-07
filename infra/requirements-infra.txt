@@ -5,7 +5,7 @@
 # infra/requirements-infra.txt at infra/host-role.pin's SHA.
 ansible-core==2.22.1
 cffi==2.1.1
-cryptography==50.0.2
+cryptography==51.0.1
 Jinja2==3.1.6
 MarkupSafe==3.0.4
 packaging==26.4
