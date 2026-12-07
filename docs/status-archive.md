@@ -4,6 +4,39 @@ Sessions moved out of [`status.md`](status.md) once they were more than three se
 (#259). Moved unchanged, newest first. The standing decisions and the release ledger stay in
 `status.md`, so read that first.
 
+### 2026-11-17: the quiz reorder, Unit 2.2 planned, Docker modules 01–05
+
+- **Sean's decisions:** #429 option 3 (the note now, no `#` notes from here on), `python-ops` requires Git
+  (#441), and for Unit 2.2: `docker` requires `python-ops`, a tags-vs-digests clue thread, any working
+  `docker` CLI, and the 10-module list as planned. Every merge on his word ("merge #442 then #443 and
+  start #429", "merge it and start #N", "merge it and wrap there").
+- **#418 (#442, #443): the right answer moves in the 38 older modules.** 117 questions reordered (a choice
+  question swaps its right option with one other; "All of them" stays last). Migration `0011` remaps
+  `exercise_attempts.submitted` by a position table written into the revision, alone in its PR. A frozen
+  fixture of the old options holds content, table and page together. The dev database is at `0011`.
+- **#429 (#444)** and **#441 (#445):** above. The scanner for `#` notes matched the issue's count, 268
+  lines in 42 modules, and real zsh 5.9 confirmed both the failure and the fix. The 2026-11-16 production
+  dump showed no account had completed a module, so the new prerequisite locked nobody out.
+- **Unit 2.2 planned:** milestone v0.15.0 (v0.14.0's closed), #446 set up the prerequisite and the clue
+  plan (#457), and #447–#456 are the ten modules. **Modules 01–05 written and merged** (#458, #460–#463):
+  *What a container is*, *Images, tags and digests* (clue 1: `stable`'s created label says 2026-09-30),
+  *A container's life*, *Inside a running container*, *Ports and networks*. Each went through the
+  content-reviewer and `/beginner-audit`, every fix in the same PR, its lab followed from scratch on the
+  VM and played in the app as `verify-bot`.
+- **The reviews caught:** module 10's clue in a setup (now base64), Git Bash rewriting `/paths` (#459 for
+  module 01), a quiz marking `always` wrong, `--env-file` quotes versus Compose's, a taken port's trap.
+- **Not exercised:** Docker Desktop on a Mac or Windows, Git Bash, macOS's `base64 --decode`, amd64.
+- Gotchas: a YAML plain value is cut at ` #`, so a prompt with `/ #` needs quotes. "closes #N" mid-sentence
+  links the issue (#442 again). The VM's Docker uses the containerd image store (IDs start like digests;
+  local builds get RepoDigests). Ubuntu's `docker.io` has no buildx. Nested Docker needs
+  `-v /var/lib/docker`. Paste examples from the run: a retyped PID and hostname were caught.
+- **Unreleased on `main`:** `0011` with the reorder, #444, #445, #457 and Docker modules 01–05. Since the
+  hold (2026-11-06) keeps a half-written unit out of a release, all of it now waits for v0.15.0, unless
+  Sean decides otherwise. Rehearse `0011` on a production dump in `infra/stage.sh` before that release.
+- **Next:**
+  - #452–#456, Docker modules 06–10 (#456 is the capstone with clue 2 and Claude's review), and #459.
+  - #375: Sean's live hint and lab review on production.
+
 ### 2026-11-16: Unit 2.1 finished, v0.14.0 in production
 
 - **Sean's decisions:** Dependabot's #431 and #434 merged ("merge them"), #408 then #409 on "merge it and
