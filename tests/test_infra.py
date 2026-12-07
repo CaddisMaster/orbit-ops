@@ -255,3 +255,19 @@ def test_the_guard_says_what_the_hash_cannot_promise():
     assert "exactly what `up -d` compares" not in guard
     assert "image label" in guard
     assert "changes the db service" in guard
+
+
+@pytest.mark.criterion(488, "The control node installs on the VM's Python")
+def test_ansible_core_stays_below_2_22_for_the_vms_python():
+    pins = dict(line.split("==") for line in _lines(INFRA / "requirements-infra.txt"))
+    assert tuple(int(n) for n in pins["ansible-core"].split(".")[:2]) < (2, 22)
+    updates = yaml.safe_load((ROOT / ".github/dependabot.yml").read_text())["updates"]
+    infra = next(u for u in updates if u["package-ecosystem"] == "pip" and u["directory"] == "/infra")
+    assert {"dependency-name": "ansible-core", "versions": [">=2.22"]} in infra["ignore"]
+
+
+@pytest.mark.criterion(488, "Dependabot bumps infra/ only once")
+def test_dependabots_root_pip_entry_leaves_infra_alone():
+    updates = yaml.safe_load((ROOT / ".github/dependabot.yml").read_text())["updates"]
+    root = next(u for u in updates if u["package-ecosystem"] == "pip" and u["directory"] == "/")
+    assert "infra/**" in root["exclude-paths"]

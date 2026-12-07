@@ -6,6 +6,10 @@ updates:
   # arrive if something opens the PR, hence this file.
   - package-ecosystem: pip
     directory: "/"
+    # "/" scans subdirectories too, so without this infra/ got two of every bump
+    # (#483 and #485). infra/ has its own entry below.
+    exclude-paths:
+      - "infra/**"
     schedule:
       interval: weekly
       day: monday
@@ -26,6 +30,11 @@ updates:
       interval: weekly
       day: monday
     labels: ["dependencies"]
+    # ansible-core 2.22 needs Python 3.13; the VM that runs infra/test.sh and
+    # infra/stage.sh has 3.12 (#488, as droplet-infra #16). Lift this when it moves past 3.12.
+    ignore:
+      - dependency-name: "ansible-core"
+        versions: [">=2.22"]
     groups:
       infra-minor-and-patch:
         update-types: ["minor", "patch"]
