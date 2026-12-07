@@ -97,13 +97,11 @@ all inside the dev container. Real Postgres, no SQL mocks. Details: `docs/testin
 
 ## Current status
 
-See `docs/status.md`. **v0.14.0** is in production (2026-11-16). Unreleased on `main`: migration `0011` with
-the 38 modules' reordered quiz options (#418), the Mac zsh note (#429), Git before Python (#441), and all
-of Unit 2.2 (*Docker fundamentals*, modules 01–10, labs on the learner's own Docker, clues 1 and 2,
-a capstone with Claude's review), and Dependabot's 2026-11-30 bumps (`anthropic` 2.14). The unit is finished, so v0.15.0 waits only on rehearsing `0011` on a
-production dump, then Sean's go. Sean edits in VS Code, and droplet steps run from a Mac terminal only
-(#365). Next: #459, the `0011` rehearsal and v0.15.0, #375 (a live hint and lab review on production),
-then #468 (Track 2 emblems) and #469 (scenery per unit, dim at the start).
+See `docs/status.md`. **v0.15.0** is in production (2026-12-07): Unit 2.2 *Docker fundamentals*,
+migration `0011` (rehearsed on a production dump first), `anthropic` 2.17. Unreleased on `main`: #489, an
+infra-only hold of `ansible-core` at 2.21.5 so `infra/stage.sh` runs on the VM's Python 3.12. Sean edits in
+VS Code, and droplet steps run from a Mac terminal only (#365). Next: #375 (a live hint and lab review on
+production), then #468 (Track 2 emblems) and #469 (scenery per unit, dim at the start).
 
 ## Maintainer notes (local only)
 

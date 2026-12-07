@@ -179,6 +179,7 @@ sessions are in [`status-archive.md`](status-archive.md), moved there unchanged 
 
 | Version | Date | Highlights |
 |---|---|---|
+| 0.15.0 | 2026-12-07 | Unit 2.2 *Docker fundamentals* complete (10 modules, labs on the learner's own Docker, clues 1 and 2, a capstone Claude can review); quiz options reordered so the right answer moves (#418); a Mac zsh note (#429); Git before Python (#441); `anthropic` 2.17 and other updates (#479, #481, #483, #484). Migration `0011`, rehearsed on that day's production dump |
 | 0.14.0 | 2026-11-16 | Unit 2.1 *Python for operations* complete (12 modules: 01–07 browser challenges, 08–12 labs, *Fabricator Scripted*) with the manifest thread's three clues; challenges run like scripts, with files and real exits (#396); a `challenge_done` beat (#422); `anthropic` 2.8 and other updates (#419, #434). No migrations |
 | 0.13.3 | 2026-11-03 | Dependency updates, including `anthropic` 2.3 on API version `2026-10-21` (#364, #372), and a deploy that never names an existing `db` (#384). The first release rehearsed on real rows (#379). A PATCH. No migrations |
 | 0.13.2 | 2026-10-30 | Security: the image moves to Python 3.14.10 for CVE-2026-115557 (CRITICAL), which the image scan found in 3.14.8 and which blocked every PR (#351). A PATCH. No migrations |
@@ -201,6 +202,30 @@ sessions are in [`status-archive.md`](status-archive.md), moved there unchanged 
 | 0.1.0 | 2026-10-08 | Skeleton live at learn.seandesmet.com; pipeline proven end to end; app on `orbit_app` |
 
 ## Sessions
+
+### 2026-12-07: Dependabot, #459, v0.15.0 in production
+
+- **Sean's decisions:** "take care of any dependabot PRs and then push a release if we are in an okay
+  spot"; #459 fixed first and the `0011` rehearsal run (both recommended); "approved" for `production`;
+  "merge #489 and wrap".
+- **Dependabot:** #481 (base image digest), #484 (9 updates, `anthropic` 2.17) and #483 (`cryptography` 51
+  in `infra/`) merged, each brought level with `gh pr update-branch` and green again. #482 was inside #484
+  (Dependabot closed it); #485 duplicated #483, closed by hand.
+- **#459 (#486):** module 01's *Installing Docker* tells Git Bash users to `export MSYS_NO_PATHCONV=1`, and
+  why. Not run on Windows.
+- **#488 (#489): `stage.sh` was broken since v0.14.0.** `ansible-core` 2.22 (#434) needs Python 3.13 and
+  the VM has 3.12, so the control node wouldn't install. Pinned 2.21.5, droplet-infra's at `host-role.pin`'s
+  SHA, with Dependabot holding `<2.22` in `/infra` and `/` excluding `infra/**` (the cause of #485).
+- **v0.15.0 (#487, run `47848537998`):** rehearsed in LXD between publish and approval: 0.14.0 staged,
+  the 2026-12-07 production dump restored, 0.15.0 staged: PASS, `alembic_version` `0011`, every row count
+  kept; staging deleted. Sean approved; `backup ok … pre-deploy-20261207-150857.sql.gz (5292 bytes)`, only
+  `web` recreated, `/healthz` 0.15.0 (`7bef724`), Budget Buddy 200. Alembic prints nothing in the deploy
+  log, so `0011` on production is inferred from the step's success, not read back. `free -m` not checked.
+- Gotchas: the VM had rebooted, so LXD's two `DOCKER-USER` rules were re-added first. Commits and PRs carry
+  no Claude attribution (#475).
+- **Unreleased on `main`:** #489 (infra only).
+- **Next:** #375 (Sean's live hint and lab review, the first on `anthropic` 2.17); #468 and #469, previews
+  first.
 
 ### 2026-11-30: Dependabot's three PRs
 
@@ -239,37 +264,3 @@ sessions are in [`status-archive.md`](status-archive.md), moved there unchanged 
   rehearsing `0011` on a production dump, then Sean's go.
 - **Next:** #459; the `0011` rehearsal and v0.15.0; #375's live hint and lab review (the capstone's
   first real review); then #468 and #469, previews first.
-
-### 2026-11-17: the quiz reorder, Unit 2.2 planned, Docker modules 01–05
-
-- **Sean's decisions:** #429 option 3 (the note now, no `#` notes from here on), `python-ops` requires Git
-  (#441), and for Unit 2.2: `docker` requires `python-ops`, a tags-vs-digests clue thread, any working
-  `docker` CLI, and the 10-module list as planned. Every merge on his word ("merge #442 then #443 and
-  start #429", "merge it and start #N", "merge it and wrap there").
-- **#418 (#442, #443): the right answer moves in the 38 older modules.** 117 questions reordered (a choice
-  question swaps its right option with one other; "All of them" stays last). Migration `0011` remaps
-  `exercise_attempts.submitted` by a position table written into the revision, alone in its PR. A frozen
-  fixture of the old options holds content, table and page together. The dev database is at `0011`.
-- **#429 (#444)** and **#441 (#445):** above. The scanner for `#` notes matched the issue's count, 268
-  lines in 42 modules, and real zsh 5.9 confirmed both the failure and the fix. The 2026-11-16 production
-  dump showed no account had completed a module, so the new prerequisite locked nobody out.
-- **Unit 2.2 planned:** milestone v0.15.0 (v0.14.0's closed), #446 set up the prerequisite and the clue
-  plan (#457), and #447–#456 are the ten modules. **Modules 01–05 written and merged** (#458, #460–#463):
-  *What a container is*, *Images, tags and digests* (clue 1: `stable`'s created label says 2026-09-30),
-  *A container's life*, *Inside a running container*, *Ports and networks*. Each went through the
-  content-reviewer and `/beginner-audit`, every fix in the same PR, its lab followed from scratch on the
-  VM and played in the app as `verify-bot`.
-- **The reviews caught:** module 10's clue in a setup (now base64), Git Bash rewriting `/paths` (#459 for
-  module 01), a quiz marking `always` wrong, `--env-file` quotes versus Compose's, a taken port's trap.
-- **Not exercised:** Docker Desktop on a Mac or Windows, Git Bash, macOS's `base64 --decode`, amd64.
-- Gotchas: a YAML plain value is cut at ` #`, so a prompt with `/ #` needs quotes. "closes #N" mid-sentence
-  links the issue (#442 again). The VM's Docker uses the containerd image store (IDs start like digests;
-  local builds get RepoDigests). Ubuntu's `docker.io` has no buildx. Nested Docker needs
-  `-v /var/lib/docker`. Paste examples from the run: a retyped PID and hostname were caught.
-- **Unreleased on `main`:** `0011` with the reorder, #444, #445, #457 and Docker modules 01–05. Since the
-  hold (2026-11-06) keeps a half-written unit out of a release, all of it now waits for v0.15.0, unless
-  Sean decides otherwise. Rehearse `0011` on a production dump in `infra/stage.sh` before that release.
-- **Next:**
-  - #452–#456, Docker modules 06–10 (#456 is the capstone with clue 2 and Claude's review), and #459.
-  - #375: Sean's live hint and lab review on production.
-
