@@ -6,6 +6,17 @@ and why it matters, not what the diff says.
 
 ## [Unreleased]
 
+## [0.15.0] — 2026-12-07
+
+Unit 2.2 *Docker fundamentals*, complete in 10 modules with labs on the learner's own Docker, two
+manifest clues and a capstone Claude can review. Quiz options are reordered so the right answer no
+longer always sits in one place, and the dependencies are updated, `anthropic` to 2.17.
+
+**Server:** migration `0011` moves stored quiz answers to follow their reordered options (#418).
+Rehearse it on the newest production dump before approving the deploy. No new env vars, and `docker-compose.yml` is
+unchanged, so the log should show only `web` recreated. After the deploy, #375 tries a hint and a
+lab review on production, now on `anthropic` 2.17.
+
 ### Added
 - Unit 2.2, *Docker fundamentals*, module 01: *What a container is* (#447). Installing Docker on a
   Mac, Windows or Linux, images and containers, a container as a process on the machine's kernel, and
@@ -52,6 +63,10 @@ and why it matters, not what the diff says.
 - Past quiz answers in 38 modules are moved to follow their options, which move in the same
   release so the right answer no longer always sits in one place (#418). A finished module still
   shows the option you picked as "your answer"; scores and XP are unchanged.
+- Dependency updates (#479, #484): `anthropic` 2.8 to 2.17, FastAPI 0.165.1, SQLAlchemy 2.1.9,
+  uvicorn 0.55 and pydantic-settings 2.16.4, among others; the Python 3.14.10 base image's newer
+  digest (#481); `ansible-core` 2.22.1 and `cryptography` 51 for the droplet's roles (#483); and
+  `anchore/scan-action` 7.4.3 in the release workflow (#477).
 
 ## [0.14.0] — 2026-11-16
 
