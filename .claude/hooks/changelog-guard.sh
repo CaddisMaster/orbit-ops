@@ -12,7 +12,7 @@
 # This hook makes it marginally MORE likely by making the entry get written,
 # which is the right trade.
 #
-# Twin of the ones in budget-buddy and material-list-import-tool. Keep them in step: a fix to the
+# Twin of the one in budget-buddy. Keep them in step: a fix to the
 # fail-open logic here is a fix there.
 #
 # ⚠️ This MIRRORS the workflow, it does not replace it. The workflow is the
