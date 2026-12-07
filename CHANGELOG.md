@@ -9,7 +9,8 @@ and why it matters, not what the diff says.
 ### Added
 - Unit 2.2, *Docker fundamentals*, module 01: *What a container is* (#447). Installing Docker on a
   Mac, Windows or Linux, images and containers, a container as a process on the machine's kernel, and
-  a lab run on the learner's own Docker.
+  a lab run on the learner's own Docker. Git Bash users are told to set `MSYS_NO_PATHCONV=1` first,
+  or paths like `/etc/os-release` reach the container as Windows paths (#459).
 - Unit 2.2 module 02: *Images, tags and digests* (#448). Registries, tags that move, digests that
   don't, `docker tag`, `image inspect` and labels, and the first Docker clue: the fabricator's
   `stable` tag moved to a new image on 2026-09-30.

@@ -275,6 +275,12 @@ Docker Desktop starts the engine.**
 **On Windows, if Git Bash says `the input device is not a TTY`, run that command in PowerShell, or put
 `winpty` in front of `docker`.** A TTY is the terminal that `-t`, below, asks for.
 
+**On Windows, run `export MSYS_NO_PATHCONV=1` in Git Bash before using Docker.** Git Bash rewrites any
+argument that starts with `/` into a Windows path before Docker sees it, so without that line
+`docker run --rm alpine:3.24 cat /etc/os-release` asks the container for
+`C:/Program Files/Git/etc/os-release`, which isn't there. The line lasts for that Git Bash window;
+add it to `~/.bashrc` to have it in every new one.
+
 **On Linux, `sudo usermod -aG docker $USER` adds you to the `docker` group, so you can use Docker
 without `sudo`. It takes effect when you log in again.** Be careful who you add: anyone in that group
 can start a container with the whole disk in it, so it's as good as root.
