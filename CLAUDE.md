@@ -91,6 +91,8 @@ all inside the dev container. Real Postgres, no SQL mocks. Details: `docs/testin
 - `0.MINOR.PATCH`; a release bundles everything merged since the last one (`VERSIONING.md`).
 - Issue (Given/When/Then criteria) → branch `<issue#>-slug` → PR with `Closes #N` → squash-merge.
   No direct pushes to `main`. Commit subjects imperative and capitalised; the body says why.
+- **No Claude Code attribution** (#475): no `Co-Authored-By: Claude …` trailer on commits and no
+  "🤖 Generated with Claude Code" footer on PR descriptions.
 - `CHANGELOG.md` `## [Unreleased]` must be updated by any PR touching `app/` (CI-enforced, and
   the Stop hook in `.claude/hooks/` nudges locally).
 - Release = publish a GitHub Release `vX.Y.Z`; `release.yml` deploys after `production` approval.
