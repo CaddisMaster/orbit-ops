@@ -123,7 +123,7 @@ lab:
        second name, `meridian/fabricator:evidence`, with `docker tag`. Then run step 3's command again,
        and paste what it prints in the last box.
   setup: |-
-    echo 'RlJPTSBhbHBpbmU6My4yNApMQUJFTCBvcmcub3BlbmNvbnRhaW5lcnMuaW1hZ2UudGl0bGU9ImZhYnJpY2F0b3IiIG9yZy5vcGVuY29udGFpbmVycy5pbWFnZS5jcmVhdGVkPSIyMDI2LTA5LTI4VDA3OjEyOjAwWiIgb3JnLm9wZW5jb250YWluZXJzLmltYWdlLmF1dGhvcnM9ImZhYnJpY2F0aW9uIGJheSIKQ01EIFsiZWNobyIsICJmYWJyaWNhdG9yOiByZWFkeSJdCg==' | base64 --decode | docker build -q -t meridian/fabricator:2026-09-28 -
+    echo 'RlJPTSBhbHBpbmU6My4yNApMQUJFTCBvcmcub3BlbmNvbnRhaW5lcnMuaW1hZ2UudGl0bGU9ImZhYnJpY2F0b3IiIG9yZy5vcGVuY29udGFpbmVycy5pbWFnZS5jcmVhdGVkPSIyMDI2LTA5LTI4VDA3OjEyOjAwWiIgb3JnLm9wZW5jb250YWluZXJzLmltYWdlLmF1dGhvcnM9ImZhYnJpY2F0aW9uIGJheSIKUlVOIGFkZHVzZXIgLUQgZmFiClVTRVIgZmFiCkNNRCBbImVjaG8iLCAiZmFicmljYXRvcjogcmVhZHkiXQo=' | base64 --decode | docker build -q -t meridian/fabricator:2026-09-28 -
     echo 'RlJPTSBhbHBpbmU6My4yNApMQUJFTCBvcmcub3BlbmNvbnRhaW5lcnMuaW1hZ2UudGl0bGU9ImZhYnJpY2F0b3IiIG9yZy5vcGVuY29udGFpbmVycy5pbWFnZS5jcmVhdGVkPSIyMDI2LTA5LTMwVDAzOjQ3OjAwWiIgb3JnLm9wZW5jb250YWluZXJzLmltYWdlLmF1dGhvcnM9ImRlcG90LXN5bmMiClJVTiBoZWFkIC1jIDQwOTYgL2Rldi91cmFuZG9tID4gL3Vzci9sb2NhbC9iaW4vc3luYy1hZ2VudCAmJiBjaG1vZCA3NTUgL3Vzci9sb2NhbC9iaW4vc3luYy1hZ2VudApDTUQgWyJlY2hvIiwgImZhYnJpY2F0b3I6IHJlYWR5Il0K' | base64 --decode | docker build -q -t meridian/fabricator:stable -
   boxes:
     - prompt: "What the `inspect` and the `run` by digest printed."
@@ -139,8 +139,8 @@ lab:
         - {regex: '^2026-09-28 (?:sha256:)?[0-9a-f]{12,64}\s*$', says: "The 2026-09-28 tag and its image ID"}
         - {not_contains: "evidence", says: "Pasted before the evidence tag was added"}
       example: |
-        stable da0084b573e5
-        2026-09-28 1a63198d1a17
+        2026-09-28 f13c985ad4da
+        stable 389709d98acf
     - prompt: "When each fabricator image was built, by its label."
       checks:
         - {regex: '^2026-09-28T07:12:00Z\s*$', says: "The 2026-09-28 build's created label"}
@@ -154,9 +154,9 @@ lab:
         - {regex: '(?:^evidence (\S+)\s*$[\s\S]*^stable \1\s*$)|(?:^stable (\S+)\s*$[\s\S]*^evidence \2\s*$)', says: "evidence and stable are one image: the same ID", hint: "docker tag adds a name to an image. Which image did evidence get?"}
         - {regex: '^2026-09-28 (?:sha256:)?[0-9a-f]{12,64}\s*$', says: "The 2026-09-28 build is still there"}
       example: |
-        evidence da0084b573e5
-        stable da0084b573e5
-        2026-09-28 1a63198d1a17
+        2026-09-28 f13c985ad4da
+        evidence 389709d98acf
+        stable 389709d98acf
 comms:
   open:
     - {from: meridian, text: "FABRICATOR · RUNS: meridian/fabricator:stable · RUNBOOK: stable = BUILD 2026-09-28 · DIGEST ON RECORD: NONE"}

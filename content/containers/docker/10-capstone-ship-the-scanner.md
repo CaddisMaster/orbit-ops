@@ -269,7 +269,7 @@ lab:
         print("\nscanner: stopped")
     PY
     printf 'certifi==2026.10.23\ncharset-normalizer==3.5.2\nidna==3.20\nrequests==2.34.2\nurllib3==2.8.0\n' > requirements.txt
-    docker image inspect meridian/fabricator:2026-09-28 > /dev/null 2>&1 || echo 'RlJPTSBhbHBpbmU6My4yNApMQUJFTCBvcmcub3BlbmNvbnRhaW5lcnMuaW1hZ2UudGl0bGU9ImZhYnJpY2F0b3IiIG9yZy5vcGVuY29udGFpbmVycy5pbWFnZS5jcmVhdGVkPSIyMDI2LTA5LTI4VDA3OjEyOjAwWiIgb3JnLm9wZW5jb250YWluZXJzLmltYWdlLmF1dGhvcnM9ImZhYnJpY2F0aW9uIGJheSIKQ01EIFsiZWNobyIsICJmYWJyaWNhdG9yOiByZWFkeSJdCg==' | base64 --decode | docker build -q -t meridian/fabricator:2026-09-28 -
+    docker image inspect meridian/fabricator:2026-09-28 > /dev/null 2>&1 || echo 'RlJPTSBhbHBpbmU6My4yNApMQUJFTCBvcmcub3BlbmNvbnRhaW5lcnMuaW1hZ2UudGl0bGU9ImZhYnJpY2F0b3IiIG9yZy5vcGVuY29udGFpbmVycy5pbWFnZS5jcmVhdGVkPSIyMDI2LTA5LTI4VDA3OjEyOjAwWiIgb3JnLm9wZW5jb250YWluZXJzLmltYWdlLmF1dGhvcnM9ImZhYnJpY2F0aW9uIGJheSIKUlVOIGFkZHVzZXIgLUQgZmFiClVTRVIgZmFiCkNNRCBbImVjaG8iLCAiZmFicmljYXRvcjogcmVhZHkiXQo=' | base64 --decode | docker build -q -t meridian/fabricator:2026-09-28 -
     docker image inspect meridian/fabricator:stable > /dev/null 2>&1 || echo 'RlJPTSBhbHBpbmU6My4yNApMQUJFTCBvcmcub3BlbmNvbnRhaW5lcnMuaW1hZ2UudGl0bGU9ImZhYnJpY2F0b3IiIG9yZy5vcGVuY29udGFpbmVycy5pbWFnZS5jcmVhdGVkPSIyMDI2LTA5LTMwVDAzOjQ3OjAwWiIgb3JnLm9wZW5jb250YWluZXJzLmltYWdlLmF1dGhvcnM9ImRlcG90LXN5bmMiClJVTiBoZWFkIC1jIDQwOTYgL2Rldi91cmFuZG9tID4gL3Vzci9sb2NhbC9iaW4vc3luYy1hZ2VudCAmJiBjaG1vZCA3NTUgL3Vzci9sb2NhbC9iaW4vc3luYy1hZ2VudApDTUQgWyJlY2hvIiwgImZhYnJpY2F0b3I6IHJlYWR5Il0K' | base64 --decode | docker build -q -t meridian/fabricator:stable -
   boxes:
     - prompt: "What `cat Dockerfile` printed."

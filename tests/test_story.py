@@ -24,7 +24,7 @@ def test_story_md_names_the_cause_and_every_clue():
     clues = _clues()
     life_support = [c["unit"].split()[0] for c in clues if c["unit"].startswith("1.")]
     assert life_support == ["1.1", "1.1", "1.2", "1.3", "1.4", "1.5"]
-    assert [c["unit"].split()[0] for c in clues if c["unit"].startswith("2.")] == ["2.1", "2.1", "2.1", "2.2", "2.2"]
+    assert [c["unit"].split()[0] for c in clues if c["unit"].startswith("2.")] == ["2.1", "2.1", "2.1", "2.2", "2.2", "2.3"]
     for clue in clues:
         assert clue["module"] and clue["clue"], clue
         assert "`" in clue["finds"], f"{clue['unit']}: name the command that finds it"
@@ -61,3 +61,14 @@ def test_unit_22s_clues_are_planned_and_leave_45_open():
     # The thread stays open: what's in the crate and the image, and who sent FLUSH, is Unit 4.5's.
     cargo = STORY.split("# Cargo & Fabrication", 1)[1]
     assert "Unit 4.5" in cargo and "stays sealed" in docker[1]["clue"]
+
+
+@pytest.mark.criterion(502, "Unit 2.3's clue is planned before its modules are written")
+def test_unit_23s_clue_is_planned_and_leaves_45_open():
+    hardening = [c for c in _clues() if c["unit"].startswith("2.3")]
+    assert [c["module"] for c in hardening] == ["03 Not as root"]
+    clue = hardening[0]
+    assert "`fab`" in clue["clue"] and "root" in clue["clue"] and "stays sealed" in clue["clue"]
+    assert "{{.Config.User}}" in clue["finds"]
+    cargo = STORY.split("# Cargo & Fabrication", 1)[1]
+    assert "Unit 4.5" in cargo and "pinning by digest is the answer" in cargo
