@@ -4,6 +4,30 @@ Sessions moved out of [`status.md`](status.md) once they were more than three se
 (#259). Moved unchanged, newest first. The standing decisions and the release ledger stay in
 `status.md`, so read that first.
 
+### 2026-11-17 (later): Unit 2.2 finished, scenery planned
+
+- **Sean's decisions:** every merge on his word; #467–#469 opened from a look at the background, and
+  #469's room changes **per unit**, starting **dim** (now a standing decision), built after Unit 2.2.
+- **Docker modules 06–10 merged** (#465, #466, #470–#472), closing #452–#456 and #467: volumes, a first
+  Dockerfile, the build cache, failures and exit codes, and the capstone with clue 2 in `lab_done`, an
+  `ai_review` and `relay-pass` at the unit's end. Each through the content-reviewer and
+  `/beginner-audit`, its lab run from its own setup on the VM (nothing pruned) and played as `verify-bot`.
+  Module 07's setup shows 2.1 module 09's solution: flagged, not objected to.
+- **The reviews caught:** BB's `*.md` incident credited to this repo, "the image holds no settings"
+  (`APP_VERSION`/`APP_COMMIT`), clue 2 leaking through a quiz and a `says`, Git Bash rewriting
+  `/dev/zero`, and lesson examples that were the lab's answer.
+- **Found by testing:** a restart policy resets `OOMKilled` to `false`; the older builder refuses
+  `--progress`; BuildKit clamps `COPY ../x`; `history` without `--no-trunc` hides `sync-agent`; the
+  CSP console errors came from Playwright's screenshot, not the app.
+- **Gotchas:** a rubric line with `: ` became a YAML mapping, so the catalog failed to load and the
+  suite hung; an unquoted `<<EOF` let bash run backticks (harmless, redone with `<<'PYEOF'`); this
+  file's own test caps it at 300 lines.
+- **Not exercised:** Docker Desktop, Git Bash, amd64, and Claude's lab review (no key on dev).
+- **Unreleased on `main`:** `0011`, #444, #445, #457 and all of Unit 2.2. v0.15.0 now waits only on
+  rehearsing `0011` on a production dump, then Sean's go.
+- **Next:** #459; the `0011` rehearsal and v0.15.0; #375's live hint and lab review (the capstone's
+  first real review); then #468 and #469, previews first.
+
 ### 2026-11-17: the quiz reorder, Unit 2.2 planned, Docker modules 01–05
 
 - **Sean's decisions:** #429 option 3 (the note now, no `#` notes from here on), `python-ops` requires Git
