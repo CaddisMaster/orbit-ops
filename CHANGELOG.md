@@ -6,6 +6,17 @@ and why it matters, not what the diff says.
 
 ## [Unreleased]
 
+## [0.16.0] — 2026-12-08
+
+The station shows how far you've come. The room behind the laptop starts dark on emergency
+lighting and comes back online unit by unit: Life Support's lights, then Cargo & Fabrication's
+freighter outside the window, with Fleet Command's stages drawn and waiting for Unit 3. Track 2's
+units get their emblems.
+
+**Server:** no migrations, no new env vars, and `docker-compose.yml` is unchanged, so the log should
+show only `web` recreated. The room is worked out from existing progress, so Sean's production
+account shows its stage at once. #375 (a live hint and lab review) is still to run.
+
 ### Added
 - Cargo & Fabrication's four units have emblems, like Life Support's (#468): a manifest for
   *Python for operations*, a shipping container for *Docker fundamentals*, a padlocked container for
