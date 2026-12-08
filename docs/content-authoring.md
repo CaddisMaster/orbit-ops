@@ -36,6 +36,7 @@ tracks:
         briefing: Story text for the unit (Markdown).
         prerequisites: []      # unit slugs that must be finished first; no cycles
         emblem: scrubber       # optional: scrubber | script | branch | antenna | reactor
+        scenery: lamp          # optional: what finishing the unit changes in the room (#469)
 badges:                        # in the order the badges page shows them
   - slug: unit-linux-shell     # permanent ID, stored when earned: never rename an earned badge
     name: Air Scrubbers Online
@@ -53,6 +54,16 @@ module pages. The set is fixed (`UnitEmblem` in `app/content/schema/syllabus.py`
 `app/templates/partials/_unit_emblem.html`); a new one is an SVG added to both. Each track's
 colour is in `app/static/css/style.css` under "Decks", keyed by the track slug, so a new track
 needs a `.deck--<slug>` line there too.
+
+`scenery` is what finishing the unit changes in the room behind the laptop (#469). The set is
+fixed (`Scenery` in `app/content/schema/syllabus.py`), and each name is either a light step or a
+layer drawn by `art/room.py`. Life Support's five (`lamp`, `wall-lights`, `status-strip`,
+`comms-lights`, `overheads`) each bring the light up a step from the dark start, in any order;
+`overheads` adds no layer of its own. Cargo & Fabrication's four (`arm-lights`, `freighter`,
+`cargo`, `tugs`) fill the top of the window. A new name is a layer function in `art/room.py`'s
+`LAYERS`, the name in `Scenery`, and a `.scenery--<name>` line in `style.css`;
+`tests/test_scenery.py` holds the three equal. Previews come first: each stage rendered lid open
+and lid shut, side by side.
 
 A badge's `rule` is one of a fixed set, so content picks the rule but cannot run code:
 

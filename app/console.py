@@ -19,6 +19,7 @@ from app.content import Catalog, get_catalog
 from app.db import get_db
 from app.game import srs, streaks
 from app.models import User
+from app.scenery import Scenery, scenery
 from app.security import require_user
 
 
@@ -30,6 +31,7 @@ class Readout:
     comms: tuple[comms.Line, ...] = ()  # the comms log beside the page (#38)
     cards_due: int = 0  # flashcards in the review queue (#52)
     uplink: bool = False  # AI features available: a key, and budget left this month (#120)
+    scenery: Scenery = Scenery()  # what the room behind the laptop shows (#469)
 
 
 def console_readout(
@@ -46,6 +48,7 @@ def console_readout(
         streak=streaks.peek(db, user.id, today).length,
         cards_due=len(srs.queue(db, user.id, catalog, completed, today).due),
         uplink=spend.uplink_online(db),
+        scenery=scenery(catalog, completed),
         # On a module page, the module being worked on adds its briefing.
         comms=tuple(comms.history(db, user.id, catalog, request.path_params.get("slug"))),
     )

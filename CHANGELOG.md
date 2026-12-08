@@ -11,6 +11,14 @@ and why it matters, not what the diff says.
   *Python for operations*, a shipping container for *Docker fundamentals*, a padlocked container for
   *Dockerfile hardening*, and three containers on one manifold for *Compose*. They show on the
   syllabus and on each unit's module pages, where Track 2 had an empty space.
+- The room behind the laptop comes back online with you (#469). A new learner starts in the dark,
+  on red emergency lighting, and each Life Support unit brings the light up a step and switches on
+  one fixture: the desk lamp, the wall's panel lights, a status strip along the window, the comms
+  lights. The last one turns the emergency lighting off. Cargo & Fabrication then fills the top of
+  the window: the docking arm's running lights, a freighter that docks with empty racks, its
+  containers, and tugs towing them away. It's worked out from your progress each time, never
+  stored, so existing progress shows at once. The view outside never dims. The supply shuttle docks
+  at the freighter's stern once it's there.
 
 ## [0.15.0] — 2026-12-07
 

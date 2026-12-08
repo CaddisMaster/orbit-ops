@@ -589,6 +589,45 @@ body::before {
   background: url("../img/room.png") 0 0 / 100% 100% no-repeat;
   image-rendering: pixelated;
 }
+/* The room as the station comes back online (#469, app/scenery.py). The body's `light-N` picks the
+   room and laptop drawn at that light step (art/room.py LIGHT); light-5, full light, is the plain
+   room.png and laptop-*.png above. Each scenery layer is a transparent picture the room's size,
+   stacked under the window events. None of them moves, so reduced motion needs nothing here. */
+body.light-0::before { background-image: url("../img/room-wide-light-0.png"); }
+.light-0 .room { background-image: url("../img/room-light-0.png"); }
+.light-0 .laptop-deck { background-image: url("../img/laptop-deck-light-0.png"); }
+.light-0 .lid { background-image: url("../img/laptop-lid-light-0.png"); }
+.light-0 .laptop-shut { background-image: url("../img/laptop-closed-light-0.png"); }
+body.light-1::before { background-image: url("../img/room-wide-light-1.png"); }
+.light-1 .room { background-image: url("../img/room-light-1.png"); }
+.light-1 .laptop-deck { background-image: url("../img/laptop-deck-light-1.png"); }
+.light-1 .lid { background-image: url("../img/laptop-lid-light-1.png"); }
+.light-1 .laptop-shut { background-image: url("../img/laptop-closed-light-1.png"); }
+body.light-2::before { background-image: url("../img/room-wide-light-2.png"); }
+.light-2 .room { background-image: url("../img/room-light-2.png"); }
+.light-2 .laptop-deck { background-image: url("../img/laptop-deck-light-2.png"); }
+.light-2 .lid { background-image: url("../img/laptop-lid-light-2.png"); }
+.light-2 .laptop-shut { background-image: url("../img/laptop-closed-light-2.png"); }
+body.light-3::before { background-image: url("../img/room-wide-light-3.png"); }
+.light-3 .room { background-image: url("../img/room-light-3.png"); }
+.light-3 .laptop-deck { background-image: url("../img/laptop-deck-light-3.png"); }
+.light-3 .lid { background-image: url("../img/laptop-lid-light-3.png"); }
+.light-3 .laptop-shut { background-image: url("../img/laptop-closed-light-3.png"); }
+body.light-4::before { background-image: url("../img/room-wide-light-4.png"); }
+.light-4 .room { background-image: url("../img/room-light-4.png"); }
+.light-4 .laptop-deck { background-image: url("../img/laptop-deck-light-4.png"); }
+.light-4 .lid { background-image: url("../img/laptop-lid-light-4.png"); }
+.light-4 .laptop-shut { background-image: url("../img/laptop-closed-light-4.png"); }
+.scenery { position: absolute; inset: 0; background: 0 0 / 100% 100% no-repeat; image-rendering: pixelated; }
+.scenery--lamp { background-image: url("../img/scenery-lamp.png"); }
+.scenery--wall-lights { background-image: url("../img/scenery-wall-lights.png"); }
+.scenery--status-strip { background-image: url("../img/scenery-status-strip.png"); }
+.scenery--comms-lights { background-image: url("../img/scenery-comms-lights.png"); }
+.scenery--arm-lights { background-image: url("../img/scenery-arm-lights.png"); }
+.scenery--freighter { background-image: url("../img/scenery-freighter.png"); }
+.scenery--cargo { background-image: url("../img/scenery-cargo.png"); }
+.scenery--tugs { background-image: url("../img/scenery-tugs.png"); }
+
 /* The laptop: its deck, its lid (the bezel art, the screen and the close
    button, which fold down together about the hinge) and the shut laptop that
    takes the lid's place. Window events play in the room, beneath all this, so
@@ -794,6 +833,16 @@ body::before {
   88% { left: 23.4%; opacity: 1; }
   100% { left: 23.4%; opacity: 0; }
 }
+/* Once a freighter is docked on the arm (#469), the shuttle docks at its stern instead:
+   art/room.py FREIGHTER_STERN (151), so left = 151 / 320. */
+.has-freighter .window-event.shuttle-dock img { left: 47.188%; animation-name: shuttle-dock-stern; }
+@keyframes shuttle-dock-stern {
+  0% { left: 96%; opacity: 0; }
+  6% { opacity: 1; }
+  60% { left: 47.188%; }
+  88% { left: 47.188%; opacity: 1; }
+  100% { left: 47.188%; opacity: 0; }
+}
 /* A relay satellite crossing the top of the window, left to right (#45).
    20x7 px; with no motion it's a still, mid-window. */
 .window-event.relay-pass img {
@@ -847,6 +896,7 @@ body::before {
   .lid, .laptop.is-closed .lid, .laptop-shut, .laptop.is-closed .laptop-shut { transition: none; }  /* the lid snaps */
   .sleep-light { animation: none; }
   .window-event.shuttle-dock img { animation: none; }  /* docked */
+  .has-freighter .window-event.shuttle-dock img { animation: none; }  /* docked at the freighter */
   .window-event.relay-pass img { animation: none; }
   .window-event.debris-drift img { animation: none; }
   .window-event.aurora img { animation: none; }  /* at full brightness */

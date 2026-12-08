@@ -33,7 +33,7 @@ STATIC = Path(__file__).resolve().parents[1] / "app" / "static"
 @pytest.mark.criterion(18, "Pages carry their deck's identity")
 def test_a_life_support_module_carries_its_deck_and_unit_emblem(logged_in):
     page = logged_in.get("/modules/the-filesystem").text
-    assert '<body class="deck--core"' in page
+    assert '<body class="deck--core light-0"' in page  # a new learner's room is dark (#469)
     assert re.search(r'<header class="card briefing">\s*<div class="briefing-head">\s*<svg class="unit-emblem" data-emblem="scrubber"', page)
     assert "Briefing incoming on comms" in page  # its briefing is on comms (#45)
 

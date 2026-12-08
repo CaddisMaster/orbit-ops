@@ -16,12 +16,15 @@
   <script src="{{ static_url('js/laptop.js') }}" defer></script>
   {% block scripts %}{% endblock %}
 </head>
-<body class="{% block body_class %}{% endblock %}" hx-headers='{"X-CSRF-Token": "{{ csrf_token(request) }}"}'>
+{% set scenery = console.scenery if console else lit_room %}
+<body class="{% block body_class %}{% endblock %} {{ scenery.classes }}" hx-headers='{"X-CSRF-Token": "{{ csrf_token(request) }}"}'>
   {# The desk (#38): a first-person pixel-art room, and the whole app on a
      laptop's screen. The room is decoration; everything you need is on the
      screen. The lid closes to show the room (#55, static/js/laptop.js). #}
   <div class="scene">
     <div class="room" aria-hidden="true">
+      {# What the station has brought back so far (#469, app/scenery.py) #}
+      {% for layer in scenery.layers %}<div class="scenery scenery--{{ layer }}"></div>{% endfor %}
       {% if window_event %}{% with event = window_event, oob = false %}{% include "partials/_window_event.html" %}{% endwith %}
       {% else %}<div id="window-event" class="window-event"></div>{% endif %}
     </div>

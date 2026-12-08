@@ -91,6 +91,7 @@ class Unit:
     prerequisites: tuple[str, ...]
     modules: tuple[str, ...]  # module slugs, in order
     emblem: str | None = None  # a name from templates/partials/_unit_emblem.html
+    scenery: str | None = None  # what completing it changes in the room (app/scenery.py)
 
 
 @dataclass(frozen=True)
@@ -365,6 +366,7 @@ def load_catalog(root: Path = CONTENT_DIR) -> Catalog:
             prerequisites=tuple(u.prerequisites),
             modules=tuple(unit_module_slugs[u.slug]),
             emblem=u.emblem,
+            scenery=u.scenery,
         )
         for t in syllabus.tracks
         for u in t.units
