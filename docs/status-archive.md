@@ -4,6 +4,20 @@ Sessions moved out of [`status.md`](status.md) once they were more than three se
 (#259). Moved unchanged, newest first. The standing decisions and the release ledger stay in
 `status.md`, so read that first.
 
+### 2026-11-30: Dependabot's three PRs
+
+- **Sean's decision:** "Go ahead" on merging all three.
+- **#477** (`anchore/scan-action` 7.4.3) merged. **#479** (15 Python packages: `anthropic` 2.8 → 2.14,
+  `fastapi` 0.165, `httpx` 0.29 for dev only, `SQLAlchemy` 2.1.9, `ruff` 0.17.6, and more) brought level with
+  `gh pr update-branch`, green again, merged. **#478** (`packaging` and `PyYAML` in `infra/`) was a subset
+  of #479, so it was closed by hand with a comment, as Dependabot hadn't closed it yet.
+- The dev container was rebuilt, and `./test.sh` passed (1534) on the new packages.
+- **Not exercised:** a live call on `anthropic` 2.14. Production is still on 2.8, so #375's live hint and
+  lab review after v0.15.0 is the first real run of it.
+- **Unreleased on `main`:** as on 2026-11-17, plus these bumps. v0.15.0 still waits on the `0011`
+  rehearsal, then Sean's go.
+- **Next:** unchanged: #459; the `0011` rehearsal and v0.15.0; #375; then #468 and #469, previews first.
+
 ### 2026-11-17 (later): Unit 2.2 finished, scenery planned
 
 - **Sean's decisions:** every merge on his word; #467–#469 opened from a look at the background, and

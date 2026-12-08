@@ -206,6 +206,31 @@ sessions are in [`status-archive.md`](status-archive.md), moved there unchanged 
 
 ## Sessions
 
+### 2026-12-08 (later): Unit 2.3 planned, modules 01–04
+
+- **Sean's decisions:** Unit 2.3's outline as proposed (six labs); module 05 *Health and stopping* over image
+  scanning (that's Unit 4.5's); one clue, in module 03 (who the fabricator images run as), with one shared
+  definition of the bay's images updated everywhere; "merge it and start #N" for each; "merge it and wrap".
+- **Planned:** milestone **v0.17.0 — Dockerfile hardening** (17): #502 (setup) and #503–#508 (modules 01–06).
+- **Merged:** #509 (closes #502: the 2026-09-28 fabricator now runs as `fab` in Unit 2.2 modules 02 and 10,
+  module 02's example re-run; `docs/story.md`'s 2.3 clue row), #510 (closes #503: *Where an image's bytes
+  go*), #511 (#504: *Multi-stage builds*), #512 (#505: *Not as root*, clue 3: `stable` runs as root), #513
+  (#506: *Locked down at run time*). `tests/test_dockerfile_hardening.py` is new.
+- **How each module was checked:** the lab followed from its own setup on the VM's Docker Engine 29.10.0
+  (examples are that run), the Try it run, `content-reviewer` and `/beginner-audit` (both found real check
+  bugs: a multi-line `RUN`, shell-form `CMD`, `chown OWNER` alone, `--memory 128M`, `no-new-privileges:false`),
+  then played as a throwaway `verify-bot`. Claims the reviewers couldn't confirm were tested in throwaway
+  containers, including a Docker 29.10 daemon on the classic store (`docker:29.10.0-dind`, removed after).
+- **Corrected in the writing:** the Docker 29 CLI prints `DISK USAGE`/`CONTENT SIZE` on the classic store too
+  (`CONTENT SIZE` `0B` for local builds); only CLIs before 29 print one `SIZE`.
+- Gotchas: a lesson can't mention `su` in its prose (the
+  console-lacks rule in `test_lesson_needs.py` covers labs too); a `Verified by hand:` line in the PR body is
+  how a lab's "Try it runs on a real Docker" criterion is claimed; YAML single-quoted regexes write a quote as `''`.
+- **Unreleased on `main`:** Unit 2.3 modules 01–04 and #502's change to Unit 2.2. **Hold the release** until
+  #508 (the unit's capstone) merges: a half-written unit's badge would be earned early.
+- **Next:** #507 (*Health and stopping*), then #508 (the capstone, with `ai_review`), then v0.17.0; #375
+  still waits on Sean.
+
 ### 2026-12-08: emblems, the room comes back online, v0.16.0 in production
 
 - **Sean's decisions:** #475, then #468 first; emblems manifest, crate, lockbox and manifold (each from two
@@ -249,17 +274,3 @@ sessions are in [`status-archive.md`](status-archive.md), moved there unchanged 
 - **Unreleased on `main`:** #489 (infra only).
 - **Next:** #375 (Sean's live hint and lab review, the first on `anthropic` 2.17); #468 and #469, previews
   first.
-
-### 2026-11-30: Dependabot's three PRs
-
-- **Sean's decision:** "Go ahead" on merging all three.
-- **#477** (`anchore/scan-action` 7.4.3) merged. **#479** (15 Python packages: `anthropic` 2.8 → 2.14,
-  `fastapi` 0.165, `httpx` 0.29 for dev only, `SQLAlchemy` 2.1.9, `ruff` 0.17.6, and more) brought level with
-  `gh pr update-branch`, green again, merged. **#478** (`packaging` and `PyYAML` in `infra/`) was a subset
-  of #479, so it was closed by hand with a comment, as Dependabot hadn't closed it yet.
-- The dev container was rebuilt, and `./test.sh` passed (1534) on the new packages.
-- **Not exercised:** a live call on `anthropic` 2.14. Production is still on 2.8, so #375's live hint and
-  lab review after v0.15.0 is the first real run of it.
-- **Unreleased on `main`:** as on 2026-11-17, plus these bumps. v0.15.0 still waits on the `0011`
-  rehearsal, then Sean's go.
-- **Next:** unchanged: #459; the `0011` rehearsal and v0.15.0; #375; then #468 and #469, previews first.
