@@ -6,6 +6,12 @@ and why it matters, not what the diff says.
 
 ## [Unreleased]
 
+### Added
+- Cargo & Fabrication's four units have emblems, like Life Support's (#468): a manifest for
+  *Python for operations*, a shipping container for *Docker fundamentals*, a padlocked container for
+  *Dockerfile hardening*, and three containers on one manifold for *Compose*. They show on the
+  syllabus and on each unit's module pages, where Track 2 had an empty space.
+
 ## [0.15.0] — 2026-12-07
 
 Unit 2.2 *Docker fundamentals*, complete in 10 modules with labs on the learner's own Docker, two
