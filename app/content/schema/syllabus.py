@@ -21,6 +21,7 @@ UnitEmblem = Literal[
 Scenery = Literal[
     "lamp", "wall-lights", "status-strip", "comms-lights", "overheads",  # Life Support: the lights come back
     "arm-lights", "freighter", "cargo", "tugs",  # Cargo & Fabrication: the docking arm and its freighter
+    "supply-ships", "depot", "gate", "flagship", "fleet",  # Fleet Command: the fleet gathers (#498)
 ]
 
 

@@ -627,6 +627,11 @@ body.light-4::before { background-image: url("../img/room-wide-light-4.png"); }
 .scenery--freighter { background-image: url("../img/scenery-freighter.png"); }
 .scenery--cargo { background-image: url("../img/scenery-cargo.png"); }
 .scenery--tugs { background-image: url("../img/scenery-tugs.png"); }
+.scenery--supply-ships { background-image: url("../img/scenery-supply-ships.png"); }
+.scenery--depot { background-image: url("../img/scenery-depot.png"); }
+.scenery--gate { background-image: url("../img/scenery-gate.png"); }
+.scenery--flagship { background-image: url("../img/scenery-flagship.png"); }
+.scenery--fleet { background-image: url("../img/scenery-fleet.png"); }
 
 /* The laptop: its deck, its lid (the bezel art, the screen and the close
    button, which fold down together about the hinge) and the shut laptop that

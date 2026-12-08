@@ -19,6 +19,9 @@ and why it matters, not what the diff says.
   containers, and tugs towing them away. It's worked out from your progress each time, never
   stored, so existing progress shows at once. The view outside never dims. The supply shuttle docks
   at the freighter's stern once it's there.
+- Fleet Command's scenery is drawn ahead of its units (#498): three supply ships in front of Earth, a
+  storage depot and a lit gate at the window's left edge, the flagship, and at the deck's end the
+  whole fleet in rows across the window.
 
 ## [0.15.0] — 2026-12-07
 
