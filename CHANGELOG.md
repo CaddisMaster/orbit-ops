@@ -18,6 +18,9 @@ and why it matters, not what the diff says.
   and `USER`, giving the user only the folder it writes, `docker run --user`, and reading an image's
   user. The lab finds the manifest thread's next clue: the bay's 2026-09-28 fabricator runs as `fab`,
   and the `stable` image that replaced it runs as root.
+- Unit 2.3 module 04: *Locked down at run time* (#506). `--read-only` with a `--tmpfs` for the one
+  place a program writes, capabilities and `--cap-drop ALL`, `no-new-privileges`, and `--memory` and
+  `--pids-limit`, each with the error it gives; this course's own `docker-compose.yml` as the example.
 
 ### Changed
 - The fabrication bay's 2026-09-28 fabricator image now adds a user `fab` and runs as it, in Docker
