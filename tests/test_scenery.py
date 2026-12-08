@@ -73,6 +73,15 @@ def test_units_with_no_modules_yet_are_never_complete():
             assert name not in scenery(catalog, set(catalog.modules)).layers
 
 
+@pytest.mark.criterion(498, "Every Fleet Command unit changes the room")
+def test_every_fleet_command_unit_names_a_layer_the_art_draws():
+    catalog = real_catalog()
+    track = next(t for t in catalog.tracks if t.slug == "kubernetes")
+    names = [catalog.units[slug].scenery for slug in track.units]
+    assert names == ["supply-ships", "depot", "gate", "flagship", "fleet"]
+    assert all(n in room.LAYERS for n in names)
+
+
 def test_classes_carry_the_light_and_the_freighter():
     assert Scenery(0, ()).classes == "light-0"
     assert Scenery(5, ("lamp", "freighter")).classes == "light-5 has-freighter"

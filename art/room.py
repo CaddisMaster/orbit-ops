@@ -447,10 +447,69 @@ def layer_tugs(c: Canvas) -> None:
         sx, sy = tx + 8, ty
 
 
+_SHIP = ["..HHH....", ".HhhhHH..", "GhhhhhhHT", ".HhhhHH..", "..HHH...."]  # a supply ship, nose left
+_FLAGSHIP = [
+    "......HHHHHHHHHH..............",
+    "....HHhhhhhhhhhhHHHHHHHH......",
+    "..HHhhhGGGhhhhhhhhhhhhhhHH....",
+    "GHhhhhhhhhhhhhhhhhhhhhhhhhHHTT",
+    "..HHhhhhhhhhhhhhhhhhhhhhHH..TT",
+    "....HHhhhhhhhhhhHHHHHHHH......",
+    "......HHHHHHHHHH..............",
+]
+_SHIP_KEY = {"H": "hull", "h": "hull2", "G": "glass", "T": "thrust"}
+
+
+def layer_supply_ships(c: Canvas) -> None:
+    """Fleet Command: three supply ships in a V, in front of Earth (Unit 3.1's briefing)."""
+    for x, y in ((293, 52), (302, 46), (302, 58)):
+        c.sprite(x, y, _SHIP, _SHIP_KEY)
+
+
+def layer_depot(c: Canvas) -> None:
+    """Fleet Command: a storage depot on the window's left edge: what the fleet keeps."""
+    x0, y0 = 8, 34
+    c.rect(x0, y0, x0 + 12, y0 + 30, "hull2")
+    c.vline(x0, y0, y0 + 30, "hull")
+    c.vline(x0 + 12, y0, y0 + 30, "hull3")
+    for y in range(y0 + 4, y0 + 30, 6):
+        c.hline(x0 + 1, x0 + 11, y, "hull3")
+    c.rect(x0 + 4, y0 - 3, x0 + 8, y0 - 1, "hull3")
+    c.px(x0 + 6, y0 - 4, "commlit")
+    for y in range(y0 + 2, y0 + 30, 6):
+        c.px(x0 + 10, y, "commlit")
+
+
+def layer_gate(c: Canvas) -> None:
+    """Fleet Command: a lit gate below the depot, the one way in, approach lights through it."""
+    x0, y0, x1, y1 = 7, 84, 21, 108
+    c.rect(x0, y0, x1, y0 + 1, "truss")
+    c.rect(x0, y1 - 1, x1, y1, "truss")
+    c.rect(x0, y0, x0 + 1, y1, "truss")
+    c.rect(x1 - 1, y0, x1, y1, "truss")
+    for x, y in ((x0, y0), (x1, y0), (x0, y1), (x1, y1)):
+        c.px(x, y, "ledg")
+    for y in range(y0 + 5, y1 - 3, 5):
+        c.px(x0 + 7, y, "runlight")
+
+
+def layer_flagship(c: Canvas) -> None:
+    """Fleet Command: the flagship takes station, bottom right, in front of Earth."""
+    c.sprite(272, 96, _FLAGSHIP, _SHIP_KEY)
+
+
+def layer_fleet(c: Canvas) -> None:
+    """Fleet Command, the deck's end: the fleet scaled out in rows across the window."""
+    for row, y in enumerate((40, 54, 68)):
+        for i in range(6):
+            c.sprite(120 + i * 22 + (row % 2) * 11, y, _SHIP, _SHIP_KEY)
+
+
 LAYERS = {
     "lamp": layer_lamp, "wall-lights": layer_wall_lights, "status-strip": layer_status_strip,
     "comms-lights": layer_comms_lights, "arm-lights": layer_arm_lights, "freighter": layer_freighter,
-    "cargo": layer_cargo, "tugs": layer_tugs,
+    "cargo": layer_cargo, "tugs": layer_tugs, "supply-ships": layer_supply_ships, "depot": layer_depot,
+    "gate": layer_gate, "flagship": layer_flagship, "fleet": layer_fleet,
 }
 
 

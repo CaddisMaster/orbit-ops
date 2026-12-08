@@ -161,6 +161,7 @@ tracks:
     units:
       - slug: k8s-workloads
         title: Pods, Deployments & Services
+        scenery: supply-ships
         prerequisites: [compose]
         briefing: >-
           The *Meridian* is no longer alone: three supply ships dock next week,
@@ -168,24 +169,28 @@ tracks:
           run software across all of them.
       - slug: k8s-config
         title: Config, Secrets & storage
+        scenery: depot
         prerequisites: [k8s-workloads]
         briefing: >-
           Workloads come and go; their settings, credentials and data must not.
           Separate what a pod is from what it knows and what it keeps.
       - slug: k8s-ingress
         title: Ingress & cluster networking
+        scenery: gate
         prerequisites: [k8s-workloads, networking]
         briefing: >-
           The fleet's services can see each other but nothing outside can see
           them. Open exactly the right doors, and no others.
       - slug: helm
         title: Helm
+        scenery: flagship
         prerequisites: [k8s-config]
         briefing: >-
           Fleet Command is drowning in nearly identical YAML files. Package
           each application once and install it anywhere with its own values.
       - slug: k8s-labs
         title: "Cluster labs: kind & k3s"
+        scenery: fleet
         prerequisites: [helm, k8s-ingress]
         briefing: >-
           Simulation is over. Stand up real clusters, deploy to them, break

@@ -60,7 +60,9 @@ fixed (`Scenery` in `app/content/schema/syllabus.py`), and each name is either a
 layer drawn by `art/room.py`. Life Support's five (`lamp`, `wall-lights`, `status-strip`,
 `comms-lights`, `overheads`) each bring the light up a step from the dark start, in any order;
 `overheads` adds no layer of its own. Cargo & Fabrication's four (`arm-lights`, `freighter`,
-`cargo`, `tugs`) fill the top of the window. A new name is a layer function in `art/room.py`'s
+`cargo`, `tugs`) fill the top of the window. Fleet Command's five (`supply-ships`, `depot`,
+`gate`, `flagship`, `fleet`, #498) gather the fleet at the window's edges, and the whole fleet
+across its middle at the deck's end. A new name is a layer function in `art/room.py`'s
 `LAYERS`, the name in `Scenery`, and a `.scenery--<name>` line in `style.css`;
 `tests/test_scenery.py` holds the three equal. Previews come first: each stage rendered lid open
 and lid shut, side by side.
