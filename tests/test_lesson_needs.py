@@ -1027,6 +1027,15 @@ NEEDS = {
         "a later delete still ships": "**Layers only add. A file deleted by a later instruction is hidden from containers, but every byte of it stays in the layer that made it, and every pull downloads that layer.**",
         "one RUN joined with &&": "**The fix: make it, use it and delete it in one `RUN`, joining the commands with `&&`**",
     },
+    "multi-stage-builds": {
+        "FROM starts a stage, AS names it": "**Every `FROM` starts a new stage, and `FROM IMAGE AS NAME` names it.**",
+        "the last stage is the image": "**A build with no `--target` makes the last stage the image; the stages above it are used while building, and their layers don't ship.**",
+        "COPY --from a stage": "**`COPY --from=NAME SOURCE DEST` copies a file or folder from the stage `NAME` into this one**",
+        "stages take nothing else": "**A stage that starts `FROM` an image takes nothing from the stages above it except the files it copies**",
+        "the final stage needs its own CMD": "**give the final stage its own `CMD`**",
+        "apk is Alpine's package manager": "**`apk add`, Alpine's package manager, as `apt-get install` is Debian's**",
+        "--target builds one stage": "**`docker build --target NAME` stops at the stage `NAME`, and that stage becomes the image.**",
+    },
     "your-first-dockerfile": {
         "a Dockerfile is instructions": "**A Dockerfile is a text file, named `Dockerfile`, of instructions for building an image, one per line, read from the top.**",
         "FROM starts from an image": "starts from an existing image: the first line of every Dockerfile",

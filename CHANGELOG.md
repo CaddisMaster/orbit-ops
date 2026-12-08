@@ -11,6 +11,9 @@ and why it matters, not what the diff says.
   Image sizes in `docker images` and `docker history`, why a file deleted in a later layer still
   ships, cleaning up in the same `RUN` (`apt-get` with `--no-install-recommends`), and choosing
   between `python`'s full, `-slim` and `-alpine` images.
+- Unit 2.3 module 02: *Multi-stage builds* (#504). Stages with `FROM … AS`, `COPY --from`, building
+  one stage with `--target`, what a final stage doesn't inherit, and the cache stage by stage: the
+  gauge's compiler stays in a build stage and out of the image it ships.
 
 ### Changed
 - The fabrication bay's 2026-09-28 fabricator image now adds a user `fab` and runs as it, in Docker
