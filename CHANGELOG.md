@@ -6,6 +6,11 @@ and why it matters, not what the diff says.
 
 ## [Unreleased]
 
+### Changed
+- The fabrication bay's 2026-09-28 fabricator image now adds a user `fab` and runs as it, in Docker
+  fundamentals' modules 02 and 10 (#502), so *Dockerfile hardening* can show that the replacement
+  `stable` image runs as root. Their labs pass as before; rerunning module 02's setup rebuilds it.
+
 ## [0.16.0] — 2026-12-08
 
 The station shows how far you've come. The room behind the laptop starts dark on emergency

@@ -89,7 +89,7 @@ def test_module_02s_lab_checks_hold_on_any_machine():
 
     other_ids = [
         "docker.io/library/" + digest,
-        before.replace("da0084b573e5", "a1b2c3d4e5f6").replace("1a63198d1a17", "0f1e2d3c4b5a"),
+        before.replace("389709d98acf", "a1b2c3d4e5f6").replace("f13c985ad4da", "0f1e2d3c4b5a"),
         dates.replace("\n", "\r\n"),
         "stable a1b2c3d4e5f6\nevidence a1b2c3d4e5f6\n2026-09-28 0f1e2d3c4b5a\n",  # the other order
     ]
@@ -103,7 +103,7 @@ def test_module_02s_lab_checks_hold_on_any_machine():
     assert fails(0, "alpine:3.24\n3.24.4\n")  # the name, not the digest
     assert fails(1, after)  # pasted after the evidence tag
     assert fails(2, "2026-09-28T07:12:00Z\n2026-09-28T07:12:00Z\n")
-    assert fails(3, "evidence 1a63198d1a17\nstable da0084b573e5\n2026-09-28 1a63198d1a17\n")  # tagged the old build
+    assert fails(3, "evidence f13c985ad4da\nstable 389709d98acf\n2026-09-28 f13c985ad4da\n")  # tagged the old build
 
 
 def test_module_02s_clue_is_what_the_setup_builds():
@@ -520,3 +520,29 @@ def test_module_10s_setup_is_unit_2_1s_tool_with_its_settings():
     for pin in ("certifi==2026.10.23", "charset-normalizer==3.5.2", "idna==3.20", "requests==2.34.2", "urllib3==2.8.0"):
         assert pin in setup and pin in "\n".join(box.example for box in _module("venv-and-pip").lab.boxes)
     assert '("0.0.0.0", 8766)' in setup and '("127.0.0.1", 8766)' not in setup
+
+
+# --- #502: the bay's 09-28 build runs as fab, for Unit 2.3 module 03's clue ----------------------
+@pytest.mark.criterion(502, "The bay's 09-28 fabricator build runs as fab")
+def test_the_09_28_build_runs_as_fab_and_stable_as_root():
+    """One definition of the bay's images (#502): the 09-28 build adds fab and switches to it, stable
+    has no USER, so its Config.User is empty and it runs as root. Built for real on Docker Engine
+    29.7.2: Config.User fab, uid=1000(fab); stable empty, uid=0(root)."""
+    for slug in ("images-tags-and-digests", "capstone-ship-the-scanner"):
+        files = {tag: base64.b64decode(data).decode() for data, tag in _fabricator_builds(_module(slug))}
+        good, stable = files["meridian/fabricator:2026-09-28"], files["meridian/fabricator:stable"]
+        assert "RUN adduser -D fab\nUSER fab\n" in good, slug
+        assert good.index("USER fab") < good.index("CMD"), slug
+        assert "USER" not in stable and "adduser" not in stable, slug
+
+
+@pytest.mark.criterion(502, "Unit 2.2 still passes on the new images")
+def test_unit_22s_fabricator_labs_pass_on_the_new_images():
+    """Module 02's examples are a real run on #502's images (new IDs, the newer build listed first);
+    module 10's read only labels and stable's history, which #502 didn't change, and were checked
+    against the new images too."""
+    for slug in ("images-tags-and-digests", "capstone-ship-the-scanner"):
+        module = _module(slug)
+        assert _passes(module, [box.example for box in module.lab.boxes]), slug
+    before = _module("images-tags-and-digests").lab.boxes[1].example
+    assert before == "2026-09-28 f13c985ad4da\nstable 389709d98acf\n"
