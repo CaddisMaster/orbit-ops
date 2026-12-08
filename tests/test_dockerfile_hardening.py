@@ -193,3 +193,55 @@ def test_module_03s_lesson_example_isnt_the_labs_answer():
     assert "scanner:scanner reports" not in module.body_html and "chown relay:relay spool" in module.body_html
     said = " ".join(c.says for box in module.lab.boxes[3:] for c in box.checks)
     assert "fab" not in said.split() and "root" not in said
+
+
+# --- 04 Locked down at run time (#506) ----------------------------------------------------------
+@pytest.mark.criterion(506, "Module 04 of Unit 2.3 is complete content")
+def test_module_04_is_complete():
+    module = _module("locked-down-at-run-time")
+    _is_complete_lab(module)
+    assert real_catalog().unit_modules("dockerfile-hardening")[3] is module
+
+
+@pytest.mark.criterion(506, "Module 04's lab checks hold on any machine")
+def test_module_04s_lab_checks_hold_on_any_machine():
+    """The examples are a real run on Docker Engine 29.10 (runc). Busybox's touch message, the flags
+    written with `=`, `-m`, `no-new-privileges:true`, a lowercase `all`, another prompt and CRLF pass.
+    A run that wasn't read-only, a /tmp that wasn't writable, capabilities kept, and a locked-down
+    command missing a flag don't."""
+    module = _module("locked-down-at-run-time")
+    ro, tmpfs, caps, full = (box.example for box in module.lab.boxes)
+    assert _passes(module, [ro, tmpfs, caps, full])
+
+    busybox = tmpfs.replace("touch: cannot touch '/app/note': Read-only file system", "touch: /app/note: Read-only file system")
+    written_out = full.replace("$ docker run --rm --read-only --tmpfs /tmp --cap-drop ALL --security-opt no-new-privileges --memory 128m",
+                               "sean@bay:~$ docker run --rm --read-only --tmpfs=/tmp --cap-drop=all --security-opt=no-new-privileges:true -m 128m")
+    assert _passes(module, [ro.replace("\n", "\r\n"), busybox, caps, written_out])
+    assert _passes(module, [ro, tmpfs, caps, full.replace("--memory 128m", "--memory=128M").replace("no-new-privileges ", "no-new-privileges=true ")])
+    assert fails_nnp_off(module, [ro, tmpfs, caps, full])
+
+    def fails(box, text):
+        pasted = [ro, tmpfs, caps, full]
+        pasted[box] = text
+        return not _passes(module, pasted)
+
+    assert fails(0, "scanner: 3 crates scanned, 0 alarms\n")  # not read-only
+    assert fails(1, ro)  # no tmpfs
+    assert fails(1, "scanner: 3 crates scanned, 0 alarms\n")  # the touch left out
+    assert fails(2, "chown: allowed\nchown: allowed\n")  # capabilities kept
+    for flag in ("--read-only ", "--tmpfs /tmp ", "--cap-drop ALL ", "--security-opt no-new-privileges ", "--memory 128m ", "--pids-limit 50 "):
+        assert fails(3, full.replace(flag, "")), flag
+
+
+def fails_nnp_off(module, pasted):
+    """no-new-privileges set to false is the flag switched off, not on."""
+    off = pasted[:3] + [pasted[3].replace("no-new-privileges ", "no-new-privileges:false ")]
+    return not _passes(module, off)
+
+
+def test_module_04s_setup_runs_as_scanner_and_writes_tmp():
+    module = _module("locked-down-at-run-time")
+    assert "USER scanner" in module.lab.setup and "/tmp/scan-work.txt" in module.lab.setup
+    assert "#" not in module.lab.setup  # a pasted setup has no comments for zsh to trip on (#429)
+    said = " ".join(m.text for m in module.comms.lab_done)
+    assert "MEMORY 128M" in said and "PIDS 50" in said and "CAPABILITIES: 0" in said
