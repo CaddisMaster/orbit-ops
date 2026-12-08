@@ -100,11 +100,10 @@ all inside the dev container. Real Postgres, no SQL mocks. Details: `docs/testin
 
 ## Current status
 
-See `docs/status.md`. **v0.15.0** is in production (2026-12-07): Unit 2.2 *Docker fundamentals*,
-migration `0011` (rehearsed on a production dump first), `anthropic` 2.17. Unreleased on `main`: #489, an
-infra-only hold of `ansible-core` at 2.21.5 so `infra/stage.sh` runs on the VM's Python 3.12. Sean edits in
+See `docs/status.md`. **v0.16.0** is in production (2026-12-08): the room comes back online with progress
+(#469, #498) and Track 2's unit emblems (#468); no migrations. Nothing unreleased on `main`. Sean edits in
 VS Code, and droplet steps run from a Mac terminal only (#365). Next: #375 (a live hint and lab review on
-production), then #468 (Track 2 emblems) and #469 (scenery per unit, dim at the start).
+production), then Unit 2.3 *Dockerfile hardening*.
 
 ## Maintainer notes (local only)
 

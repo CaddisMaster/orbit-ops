@@ -170,15 +170,18 @@ sessions are in [`status-archive.md`](status-archive.md), moved there unchanged 
   Ubuntu's own `docker.io` was also tried once (#448). Docker Desktop and Git Bash aren't exercised.
 - **A lab setup shown on the page mustn't give away a clue** (#448). The bay's fabricator images are
   built from base64-encoded build files, so their dates and authors come out of Docker, not the setup.
-- **The room will change per unit, starting dim** (#469, Sean, 2026-11-17): emergency lighting at
-  the start, and each completed unit changes the view or the room, with a bigger change at each deck's
-  end (the fleet outside for Kubernetes). Derived from progress, never stored, and previews first. Built
-  after Unit 2.2 and before any Kubernetes content.
+- **The room comes back online per unit, derived from progress** (#469, built 2026-12-08). It starts
+  dark on red emergency lighting. Each Life Support unit raises the light a step, counted in any order,
+  and adds one fixture (lamp, wall lights, status strip, comms lights; systemd's `overheads` is a step
+  with no layer), and the last turns the emergency lighting off. Cargo, then Fleet Command, add layers
+  to the window. The window itself never dims, and the laptop dims half as much as the room. Each unit
+  names its `scenery` in `syllabus.yml`. New stages are previewed lid open and lid shut before any choice.
 
 ## Release ledger
 
 | Version | Date | Highlights |
 |---|---|---|
+| 0.16.0 | 2026-12-08 | The room comes back online with progress: dark on emergency lighting, Life Support's lights, Cargo's freighter outside the window, Fleet Command's stages drawn ahead of Unit 3 (#469, #498); Track 2's unit emblems (#468). No migrations |
 | 0.15.0 | 2026-12-07 | Unit 2.2 *Docker fundamentals* complete (10 modules, labs on the learner's own Docker, clues 1 and 2, a capstone Claude can review); quiz options reordered so the right answer moves (#418); a Mac zsh note (#429); Git before Python (#441); `anthropic` 2.17 and other updates (#479, #481, #483, #484). Migration `0011`, rehearsed on that day's production dump |
 | 0.14.0 | 2026-11-16 | Unit 2.1 *Python for operations* complete (12 modules: 01–07 browser challenges, 08–12 labs, *Fabricator Scripted*) with the manifest thread's three clues; challenges run like scripts, with files and real exits (#396); a `challenge_done` beat (#422); `anthropic` 2.8 and other updates (#419, #434). No migrations |
 | 0.13.3 | 2026-11-03 | Dependency updates, including `anthropic` 2.3 on API version `2026-10-21` (#364, #372), and a deploy that never names an existing `db` (#384). The first release rehearsed on real rows (#379). A PATCH. No migrations |
@@ -202,6 +205,26 @@ sessions are in [`status-archive.md`](status-archive.md), moved there unchanged 
 | 0.1.0 | 2026-10-08 | Skeleton live at learn.seandesmet.com; pipeline proven end to end; app on `orbit_app` |
 
 ## Sessions
+
+### 2026-12-08: emblems, the room comes back online, v0.16.0 in production
+
+- **Sean's decisions:** #475, then #468 first; emblems manifest, crate, lockbox and manifold (each from two
+  candidates); for #469, a fixture per Life Support unit over brightness alone, the laptop dimmed half as
+  much, Cargo's four window stages, the container-hauler freighter (the first hull "didn't look like a
+  ship"), the shuttle docking at its stern, Fleet later as its own issue (#498), then Fleet's five as
+  shown; "merge it and keep going", "merge it and cut a release", "Deployed".
+- **Merged:** #495 (closes #475: no-attribution rule in `CLAUDE.md`), #496 (closes #468), #497 (closes
+  #469: `app/scenery.py`, a light step per Life Support unit, 33 new PNGs, `light-N`/`has-freighter` on
+  `<body>`), #499 (closes #498: Fleet's layers on the Kubernetes units), #500 (0.16.0 CHANGELOG).
+- **Previews:** every choice was made from screenshots of the real app, with the art swapped in through
+  Playwright routes and opened in Sean's VS Code (`code -r` over Remote-SSH works from the VM).
+- **v0.16.0 (run `48080599652`, `5d0d60d`):** no migrations, so no rehearsal. Sean approved; `backup ok …
+  pre-deploy-20261208-143029.sql.gz (5291 bytes)`, only `web` recreated, `/healthz` 0.16.0, Budget Buddy 200,
+  `/login` serves `light-5` and its four lit layers. `free -m` not checked.
+- Gotchas: the dev `web` mounts the source read-only, so `python -m art.build` and `ruff --fix` run on the
+  host (ruff in the container needs `--no-cache`). `gh release create --target` needs the full SHA.
+- **Unreleased on `main`:** nothing.
+- **Next:** #375 (Sean's live hint and lab review, now on 0.16.0); Unit 2.3 *Dockerfile hardening*.
 
 ### 2026-12-07: Dependabot, #459, v0.15.0 in production
 
@@ -240,27 +263,3 @@ sessions are in [`status-archive.md`](status-archive.md), moved there unchanged 
 - **Unreleased on `main`:** as on 2026-11-17, plus these bumps. v0.15.0 still waits on the `0011`
   rehearsal, then Sean's go.
 - **Next:** unchanged: #459; the `0011` rehearsal and v0.15.0; #375; then #468 and #469, previews first.
-
-### 2026-11-17 (later): Unit 2.2 finished, scenery planned
-
-- **Sean's decisions:** every merge on his word; #467–#469 opened from a look at the background, and
-  #469's room changes **per unit**, starting **dim** (now a standing decision), built after Unit 2.2.
-- **Docker modules 06–10 merged** (#465, #466, #470–#472), closing #452–#456 and #467: volumes, a first
-  Dockerfile, the build cache, failures and exit codes, and the capstone with clue 2 in `lab_done`, an
-  `ai_review` and `relay-pass` at the unit's end. Each through the content-reviewer and
-  `/beginner-audit`, its lab run from its own setup on the VM (nothing pruned) and played as `verify-bot`.
-  Module 07's setup shows 2.1 module 09's solution: flagged, not objected to.
-- **The reviews caught:** BB's `*.md` incident credited to this repo, "the image holds no settings"
-  (`APP_VERSION`/`APP_COMMIT`), clue 2 leaking through a quiz and a `says`, Git Bash rewriting
-  `/dev/zero`, and lesson examples that were the lab's answer.
-- **Found by testing:** a restart policy resets `OOMKilled` to `false`; the older builder refuses
-  `--progress`; BuildKit clamps `COPY ../x`; `history` without `--no-trunc` hides `sync-agent`; the
-  CSP console errors came from Playwright's screenshot, not the app.
-- **Gotchas:** a rubric line with `: ` became a YAML mapping, so the catalog failed to load and the
-  suite hung; an unquoted `<<EOF` let bash run backticks (harmless, redone with `<<'PYEOF'`); this
-  file's own test caps it at 300 lines.
-- **Not exercised:** Docker Desktop, Git Bash, amd64, and Claude's lab review (no key on dev).
-- **Unreleased on `main`:** `0011`, #444, #445, #457 and all of Unit 2.2. v0.15.0 now waits only on
-  rehearsing `0011` on a production dump, then Sean's go.
-- **Next:** #459; the `0011` rehearsal and v0.15.0; #375's live hint and lab review (the capstone's
-  first real review); then #468 and #469, previews first.
