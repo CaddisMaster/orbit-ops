@@ -29,6 +29,23 @@
   {# a service kept alive: a power core with a heartbeat #}
   <circle cx="32" cy="32" r="18"/><circle cx="32" cy="32" r="10" opacity="0.6"/>
   <path d="M14 32h8l4-7 6 14 4-7h14"/>
+  {%- elif name == "manifest" %}
+  {# the cargo manifest, as JSON on a clipboard (Python for operations) #}
+  <rect x="15" y="15" width="34" height="39" rx="3"/><path d="M25 12h14v6H25z"/>
+  <path d="M27 22c-3 0-4 1-4 4s0 4-2 4c2 0 2 1 2 4s1 4 4 4"/><path d="M37 22c3 0 4 1 4 4s0 4 2 4c-2 0-2 1-2 4s-1 4-4 4"/>
+  <path d="M30 30h4" opacity="0.7"/><path d="M22 46h20" opacity="0.7"/>
+  {%- elif name == "crate" %}
+  {# a shipping container (Docker fundamentals) #}
+  <path d="M10 22h34v24H10z"/><path d="M10 22l8-7h34l-8 7M44 46l8-7V15"/>
+  <path d="M16 26v16M22 26v16M28 26v16M34 26v16M39 26v16" opacity="0.6"/>
+  {%- elif name == "lockbox" %}
+  {# a container under lock: hardened (Dockerfile hardening) #}
+  <rect x="9" y="17" width="46" height="32" rx="2"/><path d="M15 22v22M20 22v22M44 22v22M49 22v22" opacity="0.5"/>
+  <rect x="24" y="31" width="16" height="12" rx="2"/><path d="M27 31v-4a5 5 0 0 1 10 0v4"/><path d="M32 36v3"/>
+  {%- elif name == "manifold" %}
+  {# three containers on one manifold: one system (Compose) #}
+  <rect x="9" y="12" width="13" height="10" rx="1"/><rect x="25.5" y="12" width="13" height="10" rx="1"/><rect x="42" y="12" width="13" height="10" rx="1"/>
+  <path d="M15.5 22v10M32 22v10M48.5 22v10"/><rect x="11" y="32" width="42" height="6" rx="3"/><path d="M32 38v8"/><circle cx="32" cy="50" r="4"/>
   {%- endif %}
 </svg>
 {% endif %}

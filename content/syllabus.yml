@@ -112,6 +112,7 @@ tracks:
     units:
       - slug: python-ops
         title: Python for operations
+        emblem: manifest
         prerequisites: [bash-scripting, networking, git]
         briefing: >-
           Some jobs outgrow Bash: parsing JSON from the cargo manifest API,
@@ -119,12 +120,14 @@ tracks:
           runs on Python.
       - slug: docker
         title: Docker fundamentals
+        emblem: crate
         prerequisites: [python-ops]
         briefing: >-
           "It worked on my console" is how the last fabricator caught fire.
           Containers ship the software together with everything it needs.
       - slug: dockerfile-hardening
         title: Dockerfile hardening & multi-stage builds
+        emblem: lockbox
         prerequisites: [docker]
         briefing: >-
           The cargo inspector flagged our images: too big, running as root,
@@ -132,6 +135,7 @@ tracks:
           locked down.
       - slug: compose
         title: Docker Compose
+        emblem: manifold
         prerequisites: [docker]
         briefing: >-
           One container is a tool; a station is a system. Describe the app,

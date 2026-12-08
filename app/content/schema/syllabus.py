@@ -11,7 +11,10 @@ from .comms import CastSpec, Drill, Message
 # syllabus.yml
 # ---------------------------------------------------------------------------
 # The inline-SVG unit illustrations in templates/partials/_unit_emblem.html.
-UnitEmblem = Literal["scrubber", "script", "branch", "antenna", "reactor"]
+UnitEmblem = Literal[
+    "scrubber", "script", "branch", "antenna", "reactor",  # Life Support
+    "manifest", "crate", "lockbox", "manifold",  # Cargo & Fabrication (#468)
+]
 
 
 class UnitSpec(_Strict):

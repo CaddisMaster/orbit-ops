@@ -65,6 +65,20 @@ def test_a_unit_emblem_must_be_one_that_exists(tmp_path):
     assert "units.1.emblem" in str(exc.value)
 
 
+@pytest.mark.criterion(468, "Every Cargo & Fabrication unit has an emblem")
+def test_every_cargo_and_fabrication_unit_has_an_emblem():
+    from typing import get_args
+
+    from app.content.schema import UnitEmblem
+
+    catalog = real_catalog()
+    track = next(t for t in catalog.tracks if t.slug == "containers")
+    emblems = [catalog.units[slug].emblem for slug in track.units]
+    assert all(emblems), emblems
+    assert set(emblems) <= set(get_args(UnitEmblem))
+    assert len(set(emblems)) == len(emblems)
+
+
 def test_every_unit_emblem_in_the_schema_is_drawn():
     from typing import get_args
 
