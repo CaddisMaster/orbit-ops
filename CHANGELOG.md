@@ -6,6 +6,12 @@ and why it matters, not what the diff says.
 
 ## [Unreleased]
 
+### Added
+- Unit 2.3 module 01: *Where an image's bytes go* (#503), the first module of *Dockerfile hardening*.
+  Image sizes in `docker images` and `docker history`, why a file deleted in a later layer still
+  ships, cleaning up in the same `RUN` (`apt-get` with `--no-install-recommends`), and choosing
+  between `python`'s full, `-slim` and `-alpine` images.
+
 ### Changed
 - The fabrication bay's 2026-09-28 fabricator image now adds a user `fab` and runs as it, in Docker
   fundamentals' modules 02 and 10 (#502), so *Dockerfile hardening* can show that the replacement
