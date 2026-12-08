@@ -33,6 +33,11 @@ PALETTE = {
     # window events
     "panel": (52, 92, 170), "panel2": (90, 140, 220), "gold": (214, 180, 90), "rock": (120, 112, 104), "rock2": (84, 78, 74), "rock3": (160, 152, 140),
     "scrap": (150, 160, 176), "aurora1": (90, 255, 170, 120), "aurora2": (120, 255, 190, 190), "aurora3": (170, 120, 255, 110), "aurora4": (60, 220, 160, 70),
+    # the room's scenery (#469): emergency lighting, the fixtures that come back, the cargo bay outside
+    "emerg": (230, 60, 50), "emergglow": (90, 34, 40), "lampoff": (90, 80, 70), "ledoff": (40, 44, 60),
+    "panellit": (250, 224, 170), "ledg": (110, 240, 150), "commlit": (79, 209, 197), "runlight": (250, 180, 80),
+    "pod": (214, 150, 60), "pod2": (150, 100, 40), "pod3": (246, 200, 110), "tether": (120, 130, 160),
+    "navred": (240, 70, 60), "navgreen": (90, 240, 130),
     "clear": (0, 0, 0, 0),
 }
 

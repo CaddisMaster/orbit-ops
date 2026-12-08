@@ -17,12 +17,20 @@ UnitEmblem = Literal[
 ]
 
 
+# What a unit changes in the room when it's complete (#469): app/scenery.py, drawn by art/room.py.
+Scenery = Literal[
+    "lamp", "wall-lights", "status-strip", "comms-lights", "overheads",  # Life Support: the lights come back
+    "arm-lights", "freighter", "cargo", "tugs",  # Cargo & Fabrication: the docking arm and its freighter
+]
+
+
 class UnitSpec(_Strict):
     slug: Slug
     title: Text
     briefing: str = ""  # story text shown at the top of the unit (Markdown)
     prerequisites: list[Slug] = []  # unit slugs that must be finished first
     emblem: UnitEmblem | None = None  # line-art illustration on the syllabus and its modules
+    scenery: Scenery | None = None  # what completing the unit changes in the room (#469)
 
 
 class TrackSpec(_Strict):

@@ -6,7 +6,8 @@
 #
 # On the station map (/map) each track's units fill its deck's compartments in
 # this order (art/ship.py SLOTS). `emblem` names a line-art illustration in
-# app/templates/partials/_unit_emblem.html (optional).
+# app/templates/partials/_unit_emblem.html (optional). `scenery` is what finishing the unit changes
+# in the room behind the laptop (app/scenery.py, optional).
 # Rank titles by level band, lowest first. The level curve is in app/game/levels.py
 # (level 3 = 283 XP, level 10 = 2700 XP, level 21 = 8944 XP). `comms` is said on the
 # comms log when the rank is reached (#83); the first rank is where everyone starts.
@@ -66,6 +67,7 @@ tracks:
       - slug: linux-shell
         title: Linux & the shell
         emblem: scrubber
+        scenery: lamp
         briefing: >-
           The *Meridian*'s life-support controllers run Linux, and the only
           interface left working is a terminal. Learn to find your way around
@@ -73,6 +75,7 @@ tracks:
       - slug: bash-scripting
         title: Bash scripting
         emblem: script
+        scenery: wall-lights
         prerequisites: [linux-shell]
         briefing: >-
           Typing the same twelve commands every shift is how mistakes happen.
@@ -81,6 +84,7 @@ tracks:
       - slug: git
         title: Git
         emblem: branch
+        scenery: status-strip
         prerequisites: [linux-shell]
         briefing: >-
           Every config change on the station used to be made by hand and
@@ -89,6 +93,7 @@ tracks:
       - slug: networking
         title: "Networking: DNS, HTTP, TLS & SSH"
         emblem: antenna
+        scenery: comms-lights
         prerequisites: [linux-shell]
         briefing: >-
           The relay network is up but nothing can find anything. Names don't
@@ -97,6 +102,7 @@ tracks:
       - slug: systemd
         title: systemd & services
         emblem: reactor
+        scenery: overheads
         prerequisites: [linux-shell]
         briefing: >-
           Half the station's daemons die after every power cycle and someone
@@ -113,6 +119,7 @@ tracks:
       - slug: python-ops
         title: Python for operations
         emblem: manifest
+        scenery: arm-lights
         prerequisites: [bash-scripting, networking, git]
         briefing: >-
           Some jobs outgrow Bash: parsing JSON from the cargo manifest API,
@@ -121,6 +128,7 @@ tracks:
       - slug: docker
         title: Docker fundamentals
         emblem: crate
+        scenery: freighter
         prerequisites: [python-ops]
         briefing: >-
           "It worked on my console" is how the last fabricator caught fire.
@@ -128,6 +136,7 @@ tracks:
       - slug: dockerfile-hardening
         title: Dockerfile hardening & multi-stage builds
         emblem: lockbox
+        scenery: cargo
         prerequisites: [docker]
         briefing: >-
           The cargo inspector flagged our images: too big, running as root,
@@ -136,6 +145,7 @@ tracks:
       - slug: compose
         title: Docker Compose
         emblem: manifold
+        scenery: tugs
         prerequisites: [docker]
         briefing: >-
           One container is a tool; a station is a system. Describe the app,

@@ -25,6 +25,14 @@ def scenes():
         "debris.png": sprites.debris,
         "aurora.png": sprites.aurora,
     }
+    for light in range(room.FULL):  # the full-light room is room.png and the laptop-*.png above
+        out[f"room-light-{light}.png"] = lambda light=light: room.render(light)
+        out[f"room-wide-light-{light}.png"] = lambda light=light: room.wide(light)
+        out[f"laptop-deck-light-{light}.png"] = lambda light=light: room.deck(light)
+        out[f"laptop-lid-light-{light}.png"] = lambda light=light: room.lid(light)
+        out[f"laptop-closed-light-{light}.png"] = lambda light=light: room.closed(light)
+    for name in room.LAYERS:
+        out[f"scenery-{name}.png"] = lambda name=name: room.layer(name)
     for name in sprites.AVATARS:
         out[f"avatar-{name}.png"] = lambda name=name: sprites.avatar(name)
     return out
