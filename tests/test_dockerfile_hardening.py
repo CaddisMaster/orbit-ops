@@ -2,6 +2,8 @@
 rules every module meets. Every module is a lab (#502), like Unit 2.2's: the learner pastes what
 their own Docker printed, and these tests hold the checks to what any engine prints."""
 
+import re
+
 import pytest
 
 from app import lab
@@ -122,3 +124,72 @@ def test_module_02s_setup_is_the_one_stage_build():
     assert "FROM alpine:3.24\\nRUN apk add --no-cache gcc musl-dev" in module.lab.setup
     assert " AS " not in module.lab.setup and "--from" not in module.lab.setup
     assert "#" not in module.lab.setup  # a pasted setup has no comments for zsh to trip on (#429)
+
+
+# --- 03 Not as root (#505): clue 3 of the manifest thread -----------------------------------------
+@pytest.mark.criterion(505, "Module 03 of Unit 2.3 is complete content")
+def test_module_03_is_complete():
+    module = _module("not-as-root")
+    _is_complete_lab(module)
+    assert real_catalog().unit_modules("dockerfile-hardening")[2] is module
+
+
+@pytest.mark.criterion(505, "Module 03's lab checks hold on any machine")
+def test_module_03s_lab_checks_hold_on_any_machine():
+    """The examples are a real run on Docker Engine 29.10 (arm64). Another uid, a split RUN, useradd
+    options, another umask, dates and CRLF pass. The root image pasted as the user one, a chmod 777,
+    USER above the chown, the code given to scanner, and a 09-28 image from before #502 don't."""
+    module = _module("not-as-root")
+    root, dockerfile, user, clue = (box.example for box in module.lab.boxes)
+    assert _passes(module, [root, dockerfile, user, clue])
+
+    split = dockerfile.replace(
+        "RUN useradd scanner && mkdir reports && chown scanner:scanner reports\n",
+        "RUN useradd --no-create-home --uid 10001 scanner\nRUN mkdir reports\nRUN chown scanner:scanner reports\n",
+    )
+    other_user = user.replace("uid 1000", "uid 10001").replace("-rw-r--r--", "-rw-rw-r--").replace("Dec  8 19:59", "Jan 14 07:02")
+    other_clue = clue.replace("uid=1000(fab)", "uid=1001(fab)")
+    owner_only = user.replace("scanner scanner 4096", "scanner root    4096")  # chown scanner reports: right too
+    assert _passes(module, [root, dockerfile.replace("chown scanner:scanner", "chown scanner"), owner_only, clue])
+    assert _passes(module, [root.replace("\n", "\r\n"), split, other_user, other_clue])
+
+    def fails(box, text):
+        pasted = [root, dockerfile, user, clue]
+        pasted[box] = text
+        return not _passes(module, pasted)
+
+    assert fails(1, dockerfile.replace("mkdir reports && chown scanner:scanner reports", "chmod -R 777 /app"))
+    assert fails(1, dockerfile.replace("RUN useradd scanner && mkdir reports && chown scanner:scanner reports\nUSER scanner\n", "RUN useradd scanner\nUSER scanner\nRUN mkdir reports && chown scanner:scanner reports\n"))
+    assert fails(2, root)  # the root image's output
+    assert fails(2, user.replace("-rw-r--r-- 1 root    root ", "-rw-r--r-- 1 scanner scanner "))  # COPY --chown on the code
+    assert fails(2, "scanner: running as scanner, uid 1000\nPermissionError: [Errno 13] Permission denied: 'reports'\n")
+    assert fails(3, clue.replace("user=fab", "user=").replace("uid=1000(fab) gid=1000(fab) groups=1000(fab)", "uid=0(root) gid=0(root)"))  # pre-#502 image
+
+
+def test_module_03s_fabricator_images_are_unit_22s():
+    """#502: one definition of the bay's images. Module 03 always rebuilds both (no `|| ` guard, unlike
+    Unit 2.2 module 10), from exactly module 02's lines, so the 09-28 build runs as fab here."""
+    pattern = r"echo '([A-Za-z0-9+/=]+)' \| base64 --decode \| docker build -q -t (meridian/fabricator:[\w.-]+) -"
+    here = _module("not-as-root").lab.setup
+    assert re.findall(pattern, here) == re.findall(pattern, _module("images-tags-and-digests").lab.setup)
+    assert "|| echo" not in here
+    for clue in ("fabrication bay", "depot-sync", "sync-agent", "USER fab"):
+        assert clue not in here  # the setup shows no clue: Docker does
+    assert "#" not in here  # a pasted setup has no comments for zsh to trip on (#429)
+
+
+def test_module_03s_clue_is_found_by_the_lab_and_said_in_lab_done():
+    module = _module("not-as-root")
+    said = " ".join(m.text for m in module.comms.lab_done)
+    assert "USER fab" in said and "root" in said and "sync-agent" in said
+    complete = " ".join(m.text for m in module.comms.complete)
+    assert "fab" not in complete.split() and "sync-agent" not in complete  # a clue a task finds stays out of complete (#422)
+
+
+def test_module_03s_lesson_example_isnt_the_labs_answer():
+    """The lesson teaches with relay and spool, so step 4's scanner and reports are the learner's to put
+    together; and the clue box's `says`, listed after every submit, names no finding."""
+    module = _module("not-as-root")
+    assert "scanner:scanner reports" not in module.body_html and "chown relay:relay spool" in module.body_html
+    said = " ".join(c.says for box in module.lab.boxes[3:] for c in box.checks)
+    assert "fab" not in said.split() and "root" not in said

@@ -1036,6 +1036,18 @@ NEEDS = {
         "apk is Alpine's package manager": "**`apk add`, Alpine's package manager, as `apt-get install` is Debian's**",
         "--target builds one stage": "**`docker build --target NAME` stops at the stage `NAME`, and that stage becomes the image.**",
     },
+    "not-as-root": {
+        "root unless told otherwise": "**A container runs as root, uid 0, unless the image sets a `USER` or `docker run --user` picks one.**",
+        "id and whoami": "**`id` inside a container prints the user it runs as, and `whoami` just the name.**",
+        "inspect Config.User": "**`docker image inspect IMAGE --format '{{.Config.User}}'` prints an image's user, and an empty line means none: root.**",
+        "useradd on Debian": "**On Debian and Ubuntu images, `RUN useradd NAME` makes a user; on Alpine, `RUN adduser -D NAME`**",
+        "USER applies to everything after": "**`USER NAME` then makes every instruction after it, `RUN` included, and every container from the image, run as that user.**",
+        "COPY and WORKDIR files are root's": "**Files that `COPY` brings in, and folders that `WORKDIR` or a `RUN mkdir` makes, belong to root**",
+        "chown before USER": "**The fix goes in the image: make what the app writes, and give it to the user with `chown`, before `USER`.**",
+        "useradd makes a same-name group": "`useradd` makes a group of the same name",
+        "the user exists before chown": "**The user must exist before `chown` can give it anything, so that `RUN` goes after `RUN useradd` and before `USER`.**",
+        "RUN above USER is root, no sudo": "**Above `USER`, a `RUN` already runs as root, so there's no `sudo`**",
+    },
     "your-first-dockerfile": {
         "a Dockerfile is instructions": "**A Dockerfile is a text file, named `Dockerfile`, of instructions for building an image, one per line, read from the top.**",
         "FROM starts from an image": "starts from an existing image: the first line of every Dockerfile",
