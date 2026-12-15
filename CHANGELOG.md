@@ -21,6 +21,10 @@ and why it matters, not what the diff says.
 - Unit 2.3 module 04: *Locked down at run time* (#506). `--read-only` with a `--tmpfs` for the one
   place a program writes, capabilities and `--cap-drop ALL`, `no-new-privileges`, and `--memory` and
   `--pids-limit`, each with the error it gives; this course's own `docker-compose.yml` as the example.
+- Unit 2.3 module 05: *Health and stopping* (#507). `HEALTHCHECK` and its options, `starting`,
+  `healthy` and `unhealthy` in `docker ps` and `docker inspect`, why a shell-form `CMD` (or a process 1
+  with no handler) is killed after `docker stop`'s 10 seconds, handling SIGTERM with Python's `signal`,
+  and `docker run --init`.
 
 ### Changed
 - The fabrication bay's 2026-09-28 fabricator image now adds a user `fab` and runs as it, in Docker
