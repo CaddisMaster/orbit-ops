@@ -101,10 +101,12 @@ all inside the dev container. Real Postgres, no SQL mocks. Details: `docs/testin
 ## Current status
 
 See `docs/status.md`. **v0.16.0** is in production (2026-12-08): the room comes back online with progress
-(#469, #498) and Track 2's unit emblems (#468); no migrations. On `main`, unreleased: Unit 2.3 *Dockerfile
-hardening* modules 01–04 (#503–#506) and #502's fabricator change; **hold v0.17.0 until the unit's capstone
-(#508) merges**. Sean edits in VS Code, and droplet steps run from a Mac terminal only (#365). Next: #507,
-then #508, then the release; #375 (a live hint and lab review on production) still waits on Sean.
+(#469, #498) and Track 2's unit emblems (#468); no migrations. On `main`, unreleased: **Unit 2.3 *Dockerfile
+hardening*, complete** (#503–#508, its capstone hardening both of Unit 2.2's scanner programs), #502's
+fabricator change, and Dependabot's #491 and #515 (`anthropic` 2.20). v0.17.0 is unblocked, no migrations;
+when it goes out is Sean's call. Sean edits in VS Code, and droplet steps run from a Mac terminal only (#365).
+Next: v0.17.0, then plan Unit 2.4 *Docker Compose*; #375 (a live hint and lab review on production) still
+waits on Sean.
 
 ## Maintainer notes (local only)
 

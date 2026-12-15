@@ -4,6 +4,30 @@ Sessions moved out of [`status.md`](status.md) once they were more than three se
 (#259). Moved unchanged, newest first. The standing decisions and the release ledger stay in
 `status.md`, so read that first.
 
+### 2026-12-07: Dependabot, #459, v0.15.0 in production
+
+- **Sean's decisions:** "take care of any dependabot PRs and then push a release if we are in an okay
+  spot"; #459 fixed first and the `0011` rehearsal run (both recommended); "approved" for `production`;
+  "merge #489 and wrap".
+- **Dependabot:** #481 (base image digest), #484 (9 updates, `anthropic` 2.17) and #483 (`cryptography` 51
+  in `infra/`) merged, each brought level with `gh pr update-branch` and green again. #482 was inside #484
+  (Dependabot closed it); #485 duplicated #483, closed by hand.
+- **#459 (#486):** module 01's *Installing Docker* tells Git Bash users to `export MSYS_NO_PATHCONV=1`, and
+  why. Not run on Windows.
+- **#488 (#489): `stage.sh` was broken since v0.14.0.** `ansible-core` 2.22 (#434) needs Python 3.13 and
+  the VM has 3.12, so the control node wouldn't install. Pinned 2.21.5, droplet-infra's at `host-role.pin`'s
+  SHA, with Dependabot holding `<2.22` in `/infra` and `/` excluding `infra/**` (the cause of #485).
+- **v0.15.0 (#487, run `47848537998`):** rehearsed in LXD between publish and approval: 0.14.0 staged,
+  the 2026-12-07 production dump restored, 0.15.0 staged: PASS, `alembic_version` `0011`, every row count
+  kept; staging deleted. Sean approved; `backup ok … pre-deploy-20261207-150857.sql.gz (5292 bytes)`, only
+  `web` recreated, `/healthz` 0.15.0 (`7bef724`), Budget Buddy 200. Alembic prints nothing in the deploy
+  log, so `0011` on production is inferred from the step's success, not read back. `free -m` not checked.
+- Gotchas: the VM had rebooted, so LXD's two `DOCKER-USER` rules were re-added first. Commits and PRs carry
+  no Claude attribution (#475).
+- **Unreleased on `main`:** #489 (infra only).
+- **Next:** #375 (Sean's live hint and lab review, the first on `anthropic` 2.17); #468 and #469, previews
+  first.
+
 ### 2026-11-30: Dependabot's three PRs
 
 - **Sean's decision:** "Go ahead" on merging all three.
