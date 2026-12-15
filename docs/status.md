@@ -206,6 +206,38 @@ sessions are in [`status-archive.md`](status-archive.md), moved there unchanged 
 
 ## Sessions
 
+### 2026-12-15: Dependabot, Unit 2.3 modules 05 and 06 — the unit is complete
+
+- **Sean's decisions:** "clean up the dependabot PRs"; "continue on with more issues"; the capstone hardens
+  **both** of Unit 2.2 module 10's programs (recommended: the tool runs once and exits, so a healthcheck and
+  SIGTERM only mean something for the hold scanner); "merge it and start #508"; "merge it and can we wrap
+  there". **No release this session**: v0.17.0 is now unblocked, and its timing is Sean's.
+- **Dependabot:** #491 (`ansible-core` 2.21.7 in `infra/`, still under the `<2.22` hold) and #515 (11 updates,
+  `anthropic` 2.20, `fastapi` 0.167, `uvicorn` 0.56) merged, #515 brought level with `gh pr update-branch`
+  first. Dev container rebuilt, suite passed (1633). No live call on `anthropic` 2.20 (#375 still waits).
+- **#516 (closes #507): *Health and stopping*.** `HEALTHCHECK`, the health status, who gets `docker stop`'s
+  SIGTERM, Python's `signal`, `--init`. The issue said exec form fixes the 10-second stop; it doesn't alone
+  (Unit 2.2 module 03's PID 1 rule): measured, exec form with no handler still took 10.1 s (137), so the
+  lesson says exec form plus a handler, or `--init` (143). The learner writes the handler and builds it in
+  shell form first, to see it doesn't help there.
+- **#517 (closes #508): *Capstone: harden the scanner*, with `ai_review`.** The tool in two stages (a venv on
+  `python:3.14.10`, shipped on slim) as a user that owns only `/records`; the hold scanner given an image of
+  its own (it ran from stock slim with `scanner.py` mounted), with `/healthz`, a healthcheck and a clean stop;
+  both read-only with capabilities dropped. *Hull Reinforced* was earned on completion as `verify-bot`.
+- **Measured, and said in the lesson:** the two-stage tool is 227 MB against 224 MB for one slim stage (the
+  pins come ready-built, `charset-normalizer` as a compiled wheel, and the venv brings `pip`).
+- **Facts found on Docker Engine 29.10:** Debian's dash doesn't `exec` a lone `sh -c` command, but Alpine's
+  BusyBox `sh` hands process 1 to its last command; during `--start-period` Docker 25+ probes every 5 s
+  (`--start-interval`); a healthcheck with no options first runs 30 s in; an unhealthy container keeps
+  running; a new empty named volume copies the image folder's owner, a volume with files keeps its own.
+- **Gotchas:** a `NEEDS` phrase must be balanced Markdown (a phrase cut inside `**…**` never matches); "near
+  the top" at a line end trips the console-lacks `top` rule; a lab box holds at most 10 checks; `minutes` is
+  capped at 20 by `test_content.py`. Both reviewers found real bugs again, including a task that never asked
+  for the healthcheck timing its 10-second wait needed.
+- **Unreleased on `main`:** Unit 2.3, all six modules, and #502's change to Unit 2.2, plus the two Dependabot
+  updates. **Unit 2.3 is complete, so v0.17.0 can go out** (no migrations).
+- **Next:** v0.17.0 on Sean's go; then plan Unit 2.4 *Docker Compose*. #375 still waits on Sean.
+
 ### 2026-12-08 (later): Unit 2.3 planned, modules 01–04
 
 - **Sean's decisions:** Unit 2.3's outline as proposed (six labs); module 05 *Health and stopping* over image
@@ -250,27 +282,3 @@ sessions are in [`status-archive.md`](status-archive.md), moved there unchanged 
   host (ruff in the container needs `--no-cache`). `gh release create --target` needs the full SHA.
 - **Unreleased on `main`:** nothing.
 - **Next:** #375 (Sean's live hint and lab review, now on 0.16.0); Unit 2.3 *Dockerfile hardening*.
-
-### 2026-12-07: Dependabot, #459, v0.15.0 in production
-
-- **Sean's decisions:** "take care of any dependabot PRs and then push a release if we are in an okay
-  spot"; #459 fixed first and the `0011` rehearsal run (both recommended); "approved" for `production`;
-  "merge #489 and wrap".
-- **Dependabot:** #481 (base image digest), #484 (9 updates, `anthropic` 2.17) and #483 (`cryptography` 51
-  in `infra/`) merged, each brought level with `gh pr update-branch` and green again. #482 was inside #484
-  (Dependabot closed it); #485 duplicated #483, closed by hand.
-- **#459 (#486):** module 01's *Installing Docker* tells Git Bash users to `export MSYS_NO_PATHCONV=1`, and
-  why. Not run on Windows.
-- **#488 (#489): `stage.sh` was broken since v0.14.0.** `ansible-core` 2.22 (#434) needs Python 3.13 and
-  the VM has 3.12, so the control node wouldn't install. Pinned 2.21.5, droplet-infra's at `host-role.pin`'s
-  SHA, with Dependabot holding `<2.22` in `/infra` and `/` excluding `infra/**` (the cause of #485).
-- **v0.15.0 (#487, run `47848537998`):** rehearsed in LXD between publish and approval: 0.14.0 staged,
-  the 2026-12-07 production dump restored, 0.15.0 staged: PASS, `alembic_version` `0011`, every row count
-  kept; staging deleted. Sean approved; `backup ok … pre-deploy-20261207-150857.sql.gz (5292 bytes)`, only
-  `web` recreated, `/healthz` 0.15.0 (`7bef724`), Budget Buddy 200. Alembic prints nothing in the deploy
-  log, so `0011` on production is inferred from the step's success, not read back. `free -m` not checked.
-- Gotchas: the VM had rebooted, so LXD's two `DOCKER-USER` rules were re-added first. Commits and PRs carry
-  no Claude attribution (#475).
-- **Unreleased on `main`:** #489 (infra only).
-- **Next:** #375 (Sean's live hint and lab review, the first on `anthropic` 2.17); #468 and #469, previews
-  first.
