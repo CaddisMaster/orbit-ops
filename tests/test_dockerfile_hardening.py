@@ -298,3 +298,79 @@ def test_module_05s_learner_writes_the_handler_before_the_shell_form_build():
     assert "#" not in setup  # a pasted setup has no comments for zsh to trip on (#429)
     said = " ".join(m.text for m in module.comms.lab_done)
     assert "EXIT 0" in said and "EXIT 137" in said
+
+
+# --- 06 Capstone: harden the scanner (#508) -----------------------------------------------------
+@pytest.mark.criterion(508, "Module 06 of Unit 2.3 is complete content")
+def test_module_06_is_complete():
+    module = _module("capstone-harden-the-scanner")
+    _is_complete_lab(module)
+    assert module.lab.ai_review and module.lab.rubric
+    assert real_catalog().unit_modules("dockerfile-hardening")[-1] is module
+    assert module.comms.window.get("complete")  # finishing a unit plays a window event (#467)
+
+
+@pytest.mark.criterion(508, "Module 06's lab checks hold on any machine")
+def test_module_06s_lab_checks_hold_on_any_machine():
+    """The examples are a real run of the lab from its own setup on Docker Engine 29.10 (arm64). A
+    lowercase `as`, a named final stage, a PATH set to the venv with a bare `python`, `localhost`,
+    flags written with `=`, `--init` in place of a handler (143), CRLF and another container ID pass.
+    One stage, a final stage that isn't slim, the venv copied to another path, /records not given to
+    the user, a root USER, shell-form CMDs, no healthcheck, a run that wasn't locked down, a scanner
+    that wasn't healthy, a PermissionError and a scanner killed after 10 seconds don't."""
+    module = _module("capstone-harden-the-scanner")
+    tool, hold, run, scans = (box.example for box in module.lab.boxes)
+    assert _passes(module, [tool, hold, run, scans])
+
+    on_path = tool.replace("AS build", "as build").replace("FROM python:3.14.10-slim\n", "FROM python:3.14.10-slim AS final\nENV PATH=/venv/bin:$PATH\n")
+    on_path = on_path.replace('ENTRYPOINT ["/venv/bin/python"', 'ENTRYPOINT ["python"')
+    init_run = run.replace("--cap-drop ALL --security-opt no-new-privileges", "--init --cap-drop=all --security-opt=no-new-privileges").replace("6373a3dd46e5", "0f9c1b2a7d44")
+    assert _passes(module, [on_path.replace("\n", "\r\n"), hold.replace("127.0.0.1", "localhost"), init_run, scans.replace("Exited (0)", "Exited (143)")])
+    continued = tool.replace("--no-cache-dir -r", "--no-cache-dir \\\n    -r").replace('"/venv/bin/python", "scan_crate.py"', '"/venv/bin/python", "-u", "scan_crate.py"')
+    assert _passes(module, [continued, hold.replace('["python", "scanner.py"]', '["python", "-u", "scanner.py"]'), run, scans])
+    assert _passes(module, [tool.replace("/venv/bin/pip install", "/venv/bin/python -m pip install"), hold, run, scans])
+
+    def fails(box, text):
+        pasted = [tool, hold, run, scans]
+        pasted[box] = text
+        return not _passes(module, pasted)
+
+    final = tool[tool.index("FROM python:3.14.10-slim"):]
+    assert fails(0, final.replace("COPY --from=build /venv /venv\n", "COPY requirements.txt .\nRUN pip install -r requirements.txt\n"))  # one stage
+    assert fails(0, tool.replace("FROM python:3.14.10-slim", "FROM python:3.14.10"))  # shipped on the full image
+    assert fails(0, tool.replace("FROM python:3.14.10-slim", "FROM alpine:3.24"))
+    assert fails(0, tool.replace("COPY --from=build /venv /venv", "COPY --from=build /venv /opt/venv"))
+    assert fails(0, tool.replace(" && mkdir /records && chown scan:scan /records", ""))
+    assert fails(0, tool.replace("USER scan", "USER root"))
+    assert fails(0, tool.replace('ENTRYPOINT ["/venv/bin/python", "scan_crate.py"]', "ENTRYPOINT /venv/bin/python scan_crate.py"))
+    healthcheck = next(line for line in hold.splitlines() if line.startswith("HEALTHCHECK"))
+    assert fails(1, hold.replace(healthcheck + "\n", ""))
+    assert fails(1, hold.replace('CMD ["python", "scanner.py"]', "CMD python scanner.py"))
+    assert fails(1, hold.replace("USER hold\n", ""))
+    assert fails(1, hold.replace("--interval=5s --start-period=5s ", ""))  # the defaults: first check 30 s in
+    assert fails(1, hold.replace("COPY scanner.py .\n", ""))  # still expects the old mount
+    assert fails(2, run.replace("--read-only ", ""))
+    assert fails(2, run.replace("healthy", "starting"))
+    assert fails(2, run.replace("healthy", "unhealthy"))
+    assert fails(3, scans.replace("--cap-drop ALL ", ""))
+    assert fails(3, scans.replace('"crate": "C-321"', "PermissionError: [Errno 13] Permission denied: '/records/run33.jsonl'\n\"crate\": \"C-321\""))
+    assert fails(3, scans.replace("Exited (0)", "Exited (137)"))
+
+
+def test_module_06s_setup_is_module_10s_files_with_a_health_route():
+    """The tool and its pins are Unit 2.2 module 10's, unchanged; the scanner is module 10's plus
+    /healthz, and still handles only Ctrl-C, so stopping cleanly is the learner's to add."""
+    setup = _module("capstone-harden-the-scanner").lab.setup
+    shipped = real_catalog().modules["capstone-ship-the-scanner"].lab.setup
+
+    def heredoc(text, name):
+        start = text.index(f"cat > {name} <<'PY'\n")
+        return text[text.index("\n", start) + 1:text.index("\nPY\n", start)]
+
+    assert heredoc(setup, "tool/scan_crate.py") == heredoc(shipped, "scan_crate.py")
+    pins = next(line for line in shipped.splitlines() if line.startswith("printf 'certifi"))
+    assert pins.replace("> requirements.txt", "> tool/requirements.txt") in setup
+    scanner = heredoc(setup, "hold/scanner.py")
+    assert scanner.replace('        if self.path == "/healthz":\n            self.reply(200, {"ok": True})\n            return\n', "") == heredoc(shipped, "scanner.py")
+    assert "SIGTERM" not in scanner and "signal" not in scanner
+    assert "#" not in setup and "docker build" not in setup  # zsh-safe (#429); the learner builds

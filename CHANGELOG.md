@@ -25,6 +25,11 @@ and why it matters, not what the diff says.
   `healthy` and `unhealthy` in `docker ps` and `docker inspect`, why a shell-form `CMD` (or a process 1
   with no handler) is killed after `docker stop`'s 10 seconds, handling SIGTERM with Python's `signal`,
   and `docker run --init`.
+- Unit 2.3 module 06: *Capstone: harden the scanner* (#508), the end of *Dockerfile hardening*. The
+  scan tool rebuilt in two stages (a venv made on the full `python` image, shipped on slim) as a user
+  that owns only its records volume, and the hold scanner given an image of its own with a user, a
+  healthcheck and a clean stop, both run read-only with every capability dropped. Claude reviews the
+  Dockerfiles; finishing it earns *Hull Reinforced*.
 
 ### Changed
 - The fabrication bay's 2026-09-28 fabricator image now adds a user `fab` and runs as it, in Docker
