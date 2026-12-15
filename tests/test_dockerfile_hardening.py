@@ -245,3 +245,56 @@ def test_module_04s_setup_runs_as_scanner_and_writes_tmp():
     assert "#" not in module.lab.setup  # a pasted setup has no comments for zsh to trip on (#429)
     said = " ".join(m.text for m in module.comms.lab_done)
     assert "MEMORY 128M" in said and "PIDS 50" in said and "CAPABILITIES: 0" in said
+
+
+# --- 05 Health and stopping (#507) --------------------------------------------------------------
+@pytest.mark.criterion(507, "Module 05 of Unit 2.3 is complete content")
+def test_module_05_is_complete():
+    module = _module("health-and-stopping")
+    _is_complete_lab(module)
+    assert real_catalog().unit_modules("dockerfile-hardening")[4] is module
+
+
+@pytest.mark.criterion(507, "Module 05's lab checks hold on any machine")
+def test_module_05s_lab_checks_hold_on_any_machine():
+    """The examples are a real run on Docker Engine 29.10 (runc). A healthcheck over two lines,
+    `localhost`, `python3`, a space for `=`, other ages in STATUS, and CRLF pass. No healthcheck, a
+    shell-form CMD left in, a status that never turned healthy, and a shell-form beacon that exited
+    by itself don't. No check reads a time."""
+    module = _module("health-and-stopping")
+    dockerfile, health, stopped = (box.example for box in module.lab.boxes)
+    assert _passes(module, [dockerfile, health, stopped])
+
+    split = dockerfile.replace("--start-period=10s CMD", "--start-period=10s \\\n    CMD")
+    other = split.replace("127.0.0.1", "localhost").replace('["python", "beacon.py"]', '["python3", "/app/beacon.py"]').replace("--interval=2s", "--interval 2s")
+    aged = stopped.replace("Less than a second ago", "3 seconds ago").replace("15 seconds ago", "About a minute ago")
+    assert _passes(module, [other.replace("\n", "\r\n"), health.replace("\n", "\r\n"), aged])
+
+    def fails(box, text):
+        pasted = [dockerfile, health, stopped]
+        pasted[box] = text
+        return not _passes(module, pasted)
+
+    healthcheck = next(line for line in dockerfile.splitlines() if line.startswith("HEALTHCHECK"))
+    assert fails(0, dockerfile.replace(healthcheck + "\n", ""))
+    assert fails(0, dockerfile.replace('CMD ["python", "beacon.py"]', "CMD python beacon.py"))
+    assert fails(0, dockerfile.replace("--start-period=10s ", ""))
+    assert fails(1, "starting\nstarting\n")
+    assert fails(1, "starting\nunhealthy\n")
+    assert fails(2, stopped.replace("beacon-exec Exited (0)", "beacon-exec Exited (137)"))
+    assert fails(2, stopped.replace("beacon-shell Exited (137)", "beacon-shell Exited (0)"))
+    assert fails(2, stopped.replace("beacon: SIGTERM received, signing off\n", ""))
+
+
+def test_module_05s_learner_writes_the_handler_before_the_shell_form_build():
+    """The setup leaves SIGTERM unhandled, and the task has the learner add the handler before
+    building the shell-form image, so its 10-second stop is the shell's doing, not a missing
+    handler's. Box 3's log line can only come from the learner's handler."""
+    module = _module("health-and-stopping")
+    setup, task = module.lab.setup, module.lab.task
+    assert "CMD python beacon.py" in setup and "/healthz" in setup and "import signal" in setup
+    assert "signal.signal" not in setup and "SIGTERM" not in setup and "docker build" not in setup
+    assert task.index("beacon: SIGTERM received, signing off") < task.index("docker build -t bay-beacon:shell")
+    assert "#" not in setup  # a pasted setup has no comments for zsh to trip on (#429)
+    said = " ".join(m.text for m in module.comms.lab_done)
+    assert "EXIT 0" in said and "EXIT 137" in said
