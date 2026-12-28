@@ -15,6 +15,9 @@ and why it matters, not what the diff says.
   project's network, the container's port against the published one, publishing only what's asked for
   from outside, separate networks for services that shouldn't meet, and `internal: true`, which also
   silently publishes nothing.
+- Unit 2.4 module 03: *Settings and data* (#526). `environment:` and `env_file:`, filling in the file
+  from `.env` with `${NAME}`, a default or a required value, keeping a password out of Git, named
+  volumes and what `down -v` deletes, and running Postgres, whose password is set only once.
 
 ### Changed
 - *Docker Compose* now opens after *Dockerfile hardening*, not straight after *Docker fundamentals*
