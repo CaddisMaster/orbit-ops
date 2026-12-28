@@ -11,6 +11,10 @@ and why it matters, not what the diff says.
   `docker run` commands into a `compose.yaml`, just enough YAML to write one, what a project is and how
   its containers are named, `up`, `ps`, `logs` and `down`, and why `up` again recreates only what
   changed, and needs `--build` after a script is edited.
+- Unit 2.4 module 02: *Services that find each other* (#525). Service names as addresses on the
+  project's network, the container's port against the published one, publishing only what's asked for
+  from outside, separate networks for services that shouldn't meet, and `internal: true`, which also
+  silently publishes nothing.
 
 ### Changed
 - *Docker Compose* now opens after *Dockerfile hardening*, not straight after *Docker fundamentals*
