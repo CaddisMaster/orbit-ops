@@ -1,12 +1,12 @@
 """No test may rely on `xdist_group` while `--dist loadgroup` isn't grouping (#389).
 
-pytest 9.2.0 with xdist 3.8.0 ignores the group and raises nothing. Budget Buddy found that as
-failures with a different set each run, which reads as a flake (BB #588). Nothing here groups
-today, so the broken pair does no harm until the first test that does.
+xdist 3.8.0 on pytest 9.2.0 ignored the group and raised nothing. Budget Buddy found that as
+failures with a different set each run, which reads as a flake (BB #588). xdist 3.9.0 fixed it,
+and this stays to catch a later bump that breaks it once a test here groups.
 
 This runs a real two-worker session in a subprocess and reads which workers ran the tests. It
-asserts the behaviour, not the pinned versions or the `@group` node ID suffix, so it stops
-objecting by itself once a release fixes grouping, however that fix carries the group.
+asserts the behaviour, not the pinned versions or the `@group` node ID suffix, so it only objects
+while grouping is broken, however a release carries the group.
 """
 
 import os
