@@ -146,7 +146,7 @@ tracks:
         title: Docker Compose
         emblem: manifold
         scenery: tugs
-        prerequisites: [docker]
+        prerequisites: [dockerfile-hardening]
         briefing: >-
           One container is a tool; a station is a system. Describe the app,
           its database and its network in one file, and bring it all up with
