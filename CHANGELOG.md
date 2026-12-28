@@ -6,6 +6,15 @@ and why it matters, not what the diff says.
 
 ## [Unreleased]
 
+## [0.17.0] — 2026-12-28
+
+Unit 2.3 *Dockerfile hardening*, complete in six modules with labs on the learner's own Docker, one
+manifest clue and a capstone Claude can review: smaller images, multi-stage builds, a user that isn't
+root, limits at run time, health and clean stops. The dependencies are updated, `anthropic` to 2.25.
+
+**Server:** no migrations, no new env vars, and `docker-compose.yml` is unchanged, so the log should
+show only `web` recreated. #375 (a live hint and lab review) is still to run, now on `anthropic` 2.25.
+
 ### Added
 - Unit 2.3 module 01: *Where an image's bytes go* (#503), the first module of *Dockerfile hardening*.
   Image sizes in `docker images` and `docker history`, why a file deleted in a later layer still
@@ -35,6 +44,9 @@ and why it matters, not what the diff says.
 - The fabrication bay's 2026-09-28 fabricator image now adds a user `fab` and runs as it, in Docker
   fundamentals' modules 02 and 10 (#502), so *Dockerfile hardening* can show that the replacement
   `stable` image runs as root. Their labs pass as before; rerunning module 02's setup rebuilds it.
+- Dependency updates (#515, #521): `anthropic` 2.17 to 2.25, FastAPI 0.168.4, Starlette 1.11.2,
+  SQLAlchemy 2.1.10, uvicorn 0.58, and `markdown-it-py` 4.4.0 and `mdit-py-plugins` 0.8.0, which fix
+  slow parsing of crafted Markdown.
 
 ## [0.16.0] — 2026-12-08
 
