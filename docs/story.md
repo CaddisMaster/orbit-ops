@@ -62,8 +62,8 @@ Who sent `FLUSH`, and how a poisoned update got through the depot, is left open.
 # Cargo & Fabrication: the manifest discrepancies
 
 The thread for Unit 2.1 (#395), planned on 2026-11-05 and written in modules 05, 07 and 12, Unit
-2.2 (#446), planned on 2026-11-17 for modules 02 and 10, and Unit 2.3 (#502), planned on 2026-12-08
-for module 03. The Life Support rule holds: the learner finds
+2.2 (#446), planned on 2026-11-17 for modules 02 and 10, Unit 2.3 (#502), planned on 2026-12-08
+for module 03, and Unit 2.4 (#528), planned on 2026-12-28 for module 05. The Life Support rule holds: the learner finds
 each clue with the unit's own tools, and the crew only react.
 
 ## What happened (kept open past this unit)
@@ -77,7 +77,9 @@ Unit 2.2 shows the same day touched the fabrication bay's software: the fabricat
 runs as `meridian/fabricator:stable` was **replaced on 2026-09-30**, under the same tag, by an image
 whose author is **`depot-sync`**, the account that consigned C-323 and committed `scrubber-maint`.
 Unit 2.3 shows the replacement also dropped the bay's own user: the 09-28 build runs as **`fab`**, and
-`stable`, with its `sync-agent`, runs as **root**. None of these units says what's in the crate or the image, who sent `FLUSH`, or how the update got through.
+`stable`, with its `sync-agent`, runs as **root**.
+Unit 2.4 shows the same day gave it a way out: an override file nobody mentioned puts the fabricator on
+a second network, **`uplink`**. None of these units says what's in the crate or the image, who sent `FLUSH`, or how the update got through.
 Those stay open for **Unit 4.5 (DevSecOps: supply chain)**, where pinning by digest is the answer.
 
 **How Unit 2.2's clues reach a learner's own Docker.** A real registry can't hold the bay's images,
@@ -99,6 +101,7 @@ image predates #502 gets the one with `fab`. `tests/test_docker.py` holds every 
 | 2.2 Docker | 02 Images, tags and digests | The bay's runbook says `meridian/fabricator:stable` is the 2026-09-28 build, but `docker images` shows `stable` and `2026-09-28` as two different images, and `stable`'s `org.opencontainers.image.created` label says **2026-09-30**: the tag was moved to a new image that day. The crew react in `lab_done` | `docker images meridian/fabricator` (two IMAGE IDs for what should be one), `docker image inspect --format '{{index .Config.Labels "org.opencontainers.image.created"}}'` on each tag | written (#448) |
 | 2.2 Docker | 10 Capstone: ship the scanner | The replacement `stable` image's `org.opencontainers.image.authors` label is **`depot-sync`** (the 09-28 build's is `fabrication bay`), and `docker history --no-trunc` on `stable` shows a layer adding `/usr/local/bin/sync-agent`, which the 09-28 build's Dockerfile doesn't have. What it does stays sealed. The records go to Mission Control's inquiry with C-323's. The crew react in `lab_done` | `docker image inspect --format` on the labels, `docker history --no-trunc` on `stable` | written (#456) |
 | 2.3 Dockerfile hardening | 03 Not as root | Checking who the bay's images run as: the 2026-09-28 build's user is **`fab`**, and `stable` has none, so it runs as **root**, `sync-agent` and all. What `sync-agent` does stays sealed. The crew react in `lab_done` | `docker image inspect --format '{{.Config.User}}'` on each tag, and `docker run --rm IMAGE id` to show `uid=1000(fab)` against `uid=0(root)` | written (#505) |
+| 2.4 Compose | 05 More than one file | The bay's `compose.yaml` keeps the fabricator on the bay's own network, but the project that runs has it on a second one, **`uplink`**. It comes from a `compose.override.yaml` nobody mentioned, labelled **2026-09-30** and **`depot-sync`**, which Compose loads without being asked. What `sync-agent` sends, and where, stays sealed: no address is named. The crew react in `lab_done` | `docker compose config` against `docker compose -f compose.yaml config`, then reading the second file | planned (#528) |
 
 The modules between them stay ordinary fabrication-bay jobs, with a line or two of comms at most.
 Use only the dates and names in the Life Support section above, and put any new outside address in

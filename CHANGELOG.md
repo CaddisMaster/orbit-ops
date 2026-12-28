@@ -6,6 +6,16 @@ and why it matters, not what the diff says.
 
 ## [Unreleased]
 
+### Added
+- Unit 2.4 module 01: *One file for the bay* (#524), the first module of *Docker Compose*. Turning
+  `docker run` commands into a `compose.yaml`, just enough YAML to write one, what a project is and how
+  its containers are named, `up`, `ps`, `logs` and `down`, and why `up` again recreates only what
+  changed, and needs `--build` after a script is edited.
+
+### Changed
+- *Docker Compose* now opens after *Dockerfile hardening*, not straight after *Docker fundamentals*
+  (#524): its capstone uses both.
+
 ## [0.17.0] — 2026-12-28
 
 Unit 2.3 *Dockerfile hardening*, complete in six modules with labs on the learner's own Docker, one
