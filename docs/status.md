@@ -181,6 +181,7 @@ sessions are in [`status-archive.md`](status-archive.md), moved there unchanged 
 
 | Version | Date | Highlights |
 |---|---|---|
+| 0.17.0 | 2026-12-28 | Unit 2.3 *Dockerfile hardening* complete (6 labs on the learner's own Docker, the manifest thread's `fab`/root clue, a capstone Claude can review, *Hull Reinforced*); the bay's 09-28 fabricator runs as `fab` (#502); dependency updates, `anthropic` 2.25 (#515, #521). No migrations |
 | 0.16.0 | 2026-12-08 | The room comes back online with progress: dark on emergency lighting, Life Support's lights, Cargo's freighter outside the window, Fleet Command's stages drawn ahead of Unit 3 (#469, #498); Track 2's unit emblems (#468). No migrations |
 | 0.15.0 | 2026-12-07 | Unit 2.2 *Docker fundamentals* complete (10 modules, labs on the learner's own Docker, clues 1 and 2, a capstone Claude can review); quiz options reordered so the right answer moves (#418); a Mac zsh note (#429); Git before Python (#441); `anthropic` 2.17 and other updates (#479, #481, #483, #484). Migration `0011`, rehearsed on that day's production dump |
 | 0.14.0 | 2026-11-16 | Unit 2.1 *Python for operations* complete (12 modules: 01–07 browser challenges, 08–12 labs, *Fabricator Scripted*) with the manifest thread's three clues; challenges run like scripts, with files and real exits (#396); a `challenge_done` beat (#422); `anthropic` 2.8 and other updates (#419, #434). No migrations |
@@ -205,6 +206,39 @@ sessions are in [`status-archive.md`](status-archive.md), moved there unchanged 
 | 0.1.0 | 2026-10-08 | Skeleton live at learn.seandesmet.com; pipeline proven end to end; app on `orbit_app` |
 
 ## Sessions
+
+### 2026-12-28: Dependabot, v0.17.0 in production, Unit 2.4 planned and modules 01–03
+
+- **Sean's decisions:** merge both Dependabot PRs; "lets cut 17", and delete two stale Dependabot branches;
+  close the v0.15.0 and v0.17.0 milestones; Unit 2.4's outline as proposed (six labs), the hidden override
+  file as its clue (module 05), and issues then module 01; "merge it and start #N" for each; "merge it and
+  lets wrap there". Asked mid-session, his local dev account `sean` is now an admin (flag only).
+- **Dependabot:** #519 (`PyYAML` 6.0.5 in `infra/`, `infra/test.sh` not run) and #521 (17 updates: `anthropic`
+  2.25, `fastapi` 0.168, `starlette` 1.11, `uvicorn` 0.58). #521 brought `pytest-xdist` 3.9.0, which groups
+  again under `--dist loadgroup` (three real runs), so #522 updated #389's notes. The guard test stays.
+- **v0.17.0 (run `52320859578`, `2fa68f3`):** #523 cut it. No migrations, no rehearsal. Sean approved;
+  `backup ok … pre-deploy-20261228-150723.sql.gz (5292 bytes)`, only `web` recreated, `/healthz` 0.17.0,
+  Budget Buddy 200. `web` took about 24 s to answer, against 12 s for v0.16.0: one sample, so watch the next.
+- **Unit 2.4 *Docker Compose* planned:** milestone **v0.18.0** with #524–#529. The unit now opens after
+  *Dockerfile hardening*, since its capstone uses both. `docs/story.md` has module 05's clue: an override
+  file from 2026-09-30, by `depot-sync`, puts the fabricator on a second network, `uplink`.
+- **#530 (closes #524): *One file for the bay*.** `docker run` commands into one `compose.yaml`, and just
+  enough YAML, which no earlier module teaches. **#531 (closes #525): *Services that find each other*.** Names
+  as addresses, two networks, `internal: true`; the boxes read each service's networks from `ps`'s
+  `{{.Networks}}`. **#532 (closes #526): *Settings and data*.** `.env`, `${NAME:?…}`, a named volume, Postgres.
+- **Facts found on Compose 5.8 (and Ubuntu's 2.40):** plain `up -d` keeps an old image after a script is
+  edited; unquoted `1.10` reaches a container as `1.1`, and `0123` as `83`; moving services off the default
+  network before `down` leaves that network behind; a service only on an internal network publishes nothing,
+  silently, though on Linux the host still reaches it by IP; Postgres reads `POSTGRES_PASSWORD` only for an
+  empty data folder; a missing `${NAME:?…}` stops `down` too; `KEY=pa$word` in `.env` becomes `pa`; while
+  Postgres starts, `psql` can say `database "bay" does not exist`.
+- **Gotchas:** a lab `example` whose first line starts with spaces needs `|2`, or the module doesn't load and
+  the suite takes minutes to fail; BSD `sed` has no `\n` in a replacement, so a Try it uses `awk`; don't
+  restart `web` while `./test.sh` runs, since the tests run inside it.
+- **Unreleased on `main`:** Unit 2.4 modules 01–03, and the prerequisite change. **Hold the release** until
+  module 06 merges, or *Bay Choreographer* is earned early.
+- **Next:** #527 (*Ready, not just started*), #528 (the clue), #529 (the capstone, with `ai_review`), then
+  v0.18.0. #375 still waits on Sean, now on `anthropic` 2.25.
 
 ### 2026-12-15: Dependabot, Unit 2.3 modules 05 and 06 — the unit is complete
 
@@ -262,23 +296,3 @@ sessions are in [`status-archive.md`](status-archive.md), moved there unchanged 
   #508 (the unit's capstone) merges: a half-written unit's badge would be earned early.
 - **Next:** #507 (*Health and stopping*), then #508 (the capstone, with `ai_review`), then v0.17.0; #375
   still waits on Sean.
-
-### 2026-12-08: emblems, the room comes back online, v0.16.0 in production
-
-- **Sean's decisions:** #475, then #468 first; emblems manifest, crate, lockbox and manifold (each from two
-  candidates); for #469, a fixture per Life Support unit over brightness alone, the laptop dimmed half as
-  much, Cargo's four window stages, the container-hauler freighter (the first hull "didn't look like a
-  ship"), the shuttle docking at its stern, Fleet later as its own issue (#498), then Fleet's five as
-  shown; "merge it and keep going", "merge it and cut a release", "Deployed".
-- **Merged:** #495 (closes #475: no-attribution rule in `CLAUDE.md`), #496 (closes #468), #497 (closes
-  #469: `app/scenery.py`, a light step per Life Support unit, 33 new PNGs, `light-N`/`has-freighter` on
-  `<body>`), #499 (closes #498: Fleet's layers on the Kubernetes units), #500 (0.16.0 CHANGELOG).
-- **Previews:** every choice was made from screenshots of the real app, with the art swapped in through
-  Playwright routes and opened in Sean's VS Code (`code -r` over Remote-SSH works from the VM).
-- **v0.16.0 (run `48080599652`, `5d0d60d`):** no migrations, so no rehearsal. Sean approved; `backup ok …
-  pre-deploy-20261208-143029.sql.gz (5291 bytes)`, only `web` recreated, `/healthz` 0.16.0, Budget Buddy 200,
-  `/login` serves `light-5` and its four lit layers. `free -m` not checked.
-- Gotchas: the dev `web` mounts the source read-only, so `python -m art.build` and `ruff --fix` run on the
-  host (ruff in the container needs `--no-cache`). `gh release create --target` needs the full SHA.
-- **Unreleased on `main`:** nothing.
-- **Next:** #375 (Sean's live hint and lab review, now on 0.16.0); Unit 2.3 *Dockerfile hardening*.

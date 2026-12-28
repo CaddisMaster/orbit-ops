@@ -4,6 +4,26 @@ Sessions moved out of [`status.md`](status.md) once they were more than three se
 (#259). Moved unchanged, newest first. The standing decisions and the release ledger stay in
 `status.md`, so read that first.
 
+### 2026-12-08: emblems, the room comes back online, v0.16.0 in production
+
+- **Sean's decisions:** #475, then #468 first; emblems manifest, crate, lockbox and manifold (each from two
+  candidates); for #469, a fixture per Life Support unit over brightness alone, the laptop dimmed half as
+  much, Cargo's four window stages, the container-hauler freighter (the first hull "didn't look like a
+  ship"), the shuttle docking at its stern, Fleet later as its own issue (#498), then Fleet's five as
+  shown; "merge it and keep going", "merge it and cut a release", "Deployed".
+- **Merged:** #495 (closes #475: no-attribution rule in `CLAUDE.md`), #496 (closes #468), #497 (closes
+  #469: `app/scenery.py`, a light step per Life Support unit, 33 new PNGs, `light-N`/`has-freighter` on
+  `<body>`), #499 (closes #498: Fleet's layers on the Kubernetes units), #500 (0.16.0 CHANGELOG).
+- **Previews:** every choice was made from screenshots of the real app, with the art swapped in through
+  Playwright routes and opened in Sean's VS Code (`code -r` over Remote-SSH works from the VM).
+- **v0.16.0 (run `48080599652`, `5d0d60d`):** no migrations, so no rehearsal. Sean approved; `backup ok …
+  pre-deploy-20261208-143029.sql.gz (5291 bytes)`, only `web` recreated, `/healthz` 0.16.0, Budget Buddy 200,
+  `/login` serves `light-5` and its four lit layers. `free -m` not checked.
+- Gotchas: the dev `web` mounts the source read-only, so `python -m art.build` and `ruff --fix` run on the
+  host (ruff in the container needs `--no-cache`). `gh release create --target` needs the full SHA.
+- **Unreleased on `main`:** nothing.
+- **Next:** #375 (Sean's live hint and lab review, now on 0.16.0); Unit 2.3 *Dockerfile hardening*.
+
 ### 2026-12-07: Dependabot, #459, v0.15.0 in production
 
 - **Sean's decisions:** "take care of any dependabot PRs and then push a release if we are in an okay
