@@ -148,3 +148,59 @@ def test_module_02s_files_say_what_the_lesson_says():
     on = {name: set(service["networks"]) for name, service in lesson["services"].items()}
     assert on["web"] & on["gauge"] and on["web"] & on["printer"] and not on["gauge"] & on["printer"]
     assert set(lesson["networks"]) == set().union(*on.values())
+
+
+# --- 03 Settings and data (#526) ----------------------------------------------------------------
+@pytest.mark.criterion(526, "Module 03 of Unit 2.4 is complete content")
+def test_module_03_is_complete():
+    module = _module("settings-and-data")
+    _is_complete_lab(module)
+    assert real_catalog().unit_modules("compose")[2] is module
+
+
+@pytest.mark.criterion(526, "Unit 2.4 module 03's lab checks hold on any machine")
+def test_module_03s_lab_checks_hold_on_any_machine():
+    """The examples are a real run. Another message, Compose 2.40's double spaces, a terminal's final
+    lines and CRLF pass. A record that never went, a Postgres that wasn't ready, no message, a
+    volume mounted in the wrong place, an .env Git can see, and a plain `down` don't."""
+    module = _module("settings-and-data")
+    examples = [box.example for box in module.lab.boxes]
+    lost, refused, kept, deleted = examples
+    assert _passes(module, examples)
+    terminal = (
+        " ✔ Container bay-records-records-1  Removed   0.2s\n ✔ Volume bay-records_records-data    Removed   0.0s\n"
+        " ✔ Network bay-records_default      Removed   0.1s\n" + lost
+    )
+    other = [lost.replace("\n", "\r\n"), refused.replace("put it in .env, never in this file", "no password"), kept.replace("\n", "\r\n"), terminal]
+    assert _passes(module, other)
+
+    def fails(box, text):
+        pasted = list(examples)
+        pasted[box] = text
+        return not _passes(module, pasted)
+
+    waiting = 'psql: error: connection to server on socket "/var/run/postgresql/.s.PGSQL.5432" failed: FATAL:  database "bay" does not exist\n'
+    assert fails(0, kept)  # never taken down
+    assert fails(0, waiting)  # not ready yet, which isn't a missing table
+    assert fails(1, refused.split(" a value")[0] + " a value\n")  # ${NAME?}, with no message
+    assert fails(1, 'level=warning msg="The \\"BAY_DB_PASSWORD\\" variable is not set. Defaulting to a blank string."\n')
+    assert fails(2, lost + " M compose.yaml\n?? .gitignore\n")  # the volume is mounted somewhere else
+    assert fails(2, kept.replace("?? .gitignore", "?? .env\n?? .gitignore"))  # Git can see the password
+    assert fails(2, kept.replace("?? .gitignore", "A  .env\n?? .gitignore"))  # already added
+    assert _passes(module, [lost, refused, kept.replace("?? .gitignore", "?? .env.example\n?? .gitignore"), deleted])  # as the lesson advises
+    assert fails(3, " Container bay-records-records-1 Removed\n" + kept)  # down, without -v
+
+
+def test_module_03s_files_say_what_the_lesson_says():
+    """The night shift's file has its password in it and no volume, the quiz's broken file really
+    leaves out the top-level volumes, and the lesson's declares every volume it mounts."""
+    module = _module("settings-and-data")
+    text = (UNIT / "03-settings-and-data.md").read_text()
+    setup = yaml.safe_load(re.search(r"<<'END'\n(.*?)\nEND", module.lab.setup, re.S)[1])
+    records = setup["services"]["records"]
+    assert records["environment"]["POSTGRES_PASSWORD"] == "airlock-7" and "volumes" not in records
+    assert "#" not in module.lab.setup
+    broken = next(yaml.safe_load(q.code) for q in module.quiz if getattr(q, "lang", "") == "yaml")
+    assert broken["services"]["stores"]["volumes"] == ["stores-data:/data"] and "volumes" not in broken
+    lesson = [y for y in map(yaml.safe_load, re.findall(r"```yaml\n(.*?)```", text, re.S)) if "volumes" in y]
+    assert lesson and all(set(y["volumes"]) == {"stores-data"} for y in lesson)
