@@ -212,6 +212,8 @@ lab:
 - **The `example` comes from a real run**, the steps followed in `ubuntu:24.04` as a sudo-capable
   non-root user, with output pasted, not written from memory. If a check fails it, the check
   or the steps are wrong.
+- ⚠️ **An `example` whose first line starts with spaces needs `example: |2`** (`psql`'s heading, Compose's
+  ` Container …`). YAML otherwise takes those spaces as the block's indentation, and the module doesn't load.
 - ⚠️ **Quote `says` and `hint`** in the `{…}` form. A flow mapping breaks on a `?`, a `,` or a
   `: ` in unquoted text (`hint: Did it happen?}` is a YAML error), the same trap as comms `text`.
 - `comms.lab_done` (below) is the crew's reply to the first pass.
