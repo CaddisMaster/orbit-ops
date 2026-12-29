@@ -18,6 +18,9 @@ and why it matters, not what the diff says.
 - Unit 2.4 module 03: *Settings and data* (#526). `environment:` and `env_file:`, filling in the file
   from `.env` with `${NAME}`, a default or a required value, keeping a password out of Git, named
   volumes and what `down -v` deletes, and running Postgres, whose password is set only once.
+- Unit 2.4 module 04: *Ready, not just started* (#527). A healthcheck in the file, `depends_on:` with
+  a condition so services start in an order that works, jobs that must finish first, `docker compose
+  run --rm`, `up --wait` and `restart:`, and why Postgres's own `pg_isready` can say ready too soon.
 
 ### Changed
 - *Docker Compose* now opens after *Dockerfile hardening*, not straight after *Docker fundamentals*

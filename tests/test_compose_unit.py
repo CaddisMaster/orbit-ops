@@ -204,3 +204,63 @@ def test_module_03s_files_say_what_the_lesson_says():
     assert broken["services"]["stores"]["volumes"] == ["stores-data:/data"] and "volumes" not in broken
     lesson = [y for y in map(yaml.safe_load, re.findall(r"```yaml\n(.*?)```", text, re.S)) if "volumes" in y]
     assert lesson and all(set(y["volumes"]) == {"stores-data"} for y in lesson)
+
+
+# --- 04 Ready, not just started (#527) ----------------------------------------------------------
+@pytest.mark.criterion(527, "Module 04 of Unit 2.4 is complete content")
+def test_module_04_is_complete():
+    module = _module("ready-not-just-started")
+    _is_complete_lab(module)
+    assert real_catalog().unit_modules("compose")[3] is module
+
+
+@pytest.mark.criterion(527, "Unit 2.4 module 04's lab checks hold on any machine")
+def test_module_04s_lab_checks_hold_on_any_machine():
+    """The examples are a real run. A terminal's final lines, Compose 2.40's double spaces, other
+    times and CRLF pass, and so does a `run` that prints no progress. A file that was already fixed, a healthcheck that asks over
+    the socket, a restart policy in place of an order, `always`, and `exec` for `run` don't."""
+    module = _module("ready-not-just-started")
+    examples = [box.example for box in module.lab.boxes]
+    cold, up, ready, once = examples
+    assert _passes(module, examples)
+    terminal = (
+        " ✔ Volume bay-start_records-data  Created   0.0s\n ✔ Container bay-start-records-1  Healthy   10.7s\n ✔ Container bay-start-tables-1   Exited    11.2s\n"
+        " ✔ Container bay-start-scanner-1  Started   11.3s\n"
+    )
+    later = re.sub(r"Up (?:Less than a second|\d+ seconds)", "Up About a minute", ready)
+    assert _passes(module, [cold.replace("\n", "\r\n"), terminal, later, once[once.index("  id") :].replace("\n", "\r\n")])
+
+    def fails(box, text):
+        pasted = list(examples)
+        pasted[box] = text
+        return not _passes(module, pasted)
+
+    assert fails(0, ready)  # the file was already fixed
+    too_soon = up.replace("tables-1 Exited", 'tables-1 Error service "tables" didn\'t complete successfully: exit 2')
+    assert too_soon != up and fails(1, too_soon)  # pg_isready with no -h: the temporary server said yes
+    assert fails(1, up.replace("records-1 Healthy", "records-1 Started"))  # the short depends_on
+    crashed = ready.replace("scanner-1  | scanner: ready", "scanner-1  | scanner: no records, giving up\nscanner-1  | scanner: ready")
+    assert crashed != ready and fails(2, crashed)  # restarted until it worked
+    assert fails(2, ready.replace("unless-stopped", "always")) and fails(2, ready.replace("unless-stopped", "no"))
+    assert fails(2, ready.replace(" (healthy)", ""))
+    policies = "/bay-start-records-1 unless-stopped"
+    assert policies in ready and fails(2, ready.replace(policies, "/bay-start-records-1 no"))  # only the scanner
+    assert fails(1, up.replace("records-data Created", "records-data Running"))  # not a cold start
+    assert fails(3, once + "scanner Up 2 minutes\n")  # exec, or run with the project still up
+
+
+def test_module_04s_files_say_what_the_lesson_says():
+    """The bay's file gives no order, health or restart policy, which is the problem. Every condition
+    in the lesson's files is real, and each service waited on for health has a healthcheck."""
+    module = _module("ready-not-just-started")
+    text = (UNIT / "04-ready-not-just-started.md").read_text()
+    bay = yaml.safe_load(re.search(r"cat > compose\.yaml <<'END'\n(.*?)\nEND", module.lab.setup, re.S)[1])
+    assert set(bay["services"]) == {"records", "tables", "scanner"} and "#" not in module.lab.setup
+    assert not any({"depends_on", "healthcheck", "restart"} & set(s) for s in bay["services"].values())
+    assert "IF NOT EXISTS" in module.lab.setup and "ON CONFLICT DO NOTHING" in module.lab.setup  # a job safe to repeat
+    try_it = yaml.safe_load(re.search(r"cat > compose\.yaml <<'END'\n(.*?)\nEND", text.split("## Try it")[1], re.S)[1])["services"]
+    conditions = {"service_started", "service_healthy", "service_completed_successfully"}
+    for service in try_it.values():
+        for name, wait in service.get("depends_on", {}).items():
+            assert wait["condition"] in conditions
+            assert wait["condition"] != "service_healthy" or "healthcheck" in try_it[name]
