@@ -337,3 +337,88 @@ def test_module_05s_clue_is_in_the_second_file_and_not_on_the_page():
     assert not any("uplink" in text or "depot-sync" in text for text in said)
     build = re.search(r"^echo '[^']+' \| base64 --decode \| docker build -q -t meridian/fabricator:2026-09-28 -$", module.lab.setup, re.M)[0]
     assert build in _module("images-tags-and-digests").lab.setup
+
+
+# --- 06 Capstone: the bay as one system (#529) --------------------------------------------------
+@pytest.mark.criterion(529, "Module 06 of Unit 2.4 is complete content")
+def test_module_06_is_complete():
+    module = _module("capstone-the-bay-as-one-system")
+    _is_complete_lab(module)
+    assert module.lab.ai_review and module.lab.rubric
+    assert real_catalog().unit_modules("compose")[5] is module and len(real_catalog().unit_modules("compose")) == 6
+    assert module.comms.window.get("complete")  # finishing a unit plays a window event (#467)
+
+
+@pytest.mark.criterion(529, "Unit 2.4 module 06's lab checks hold on any machine")
+def test_module_06s_lab_checks_hold_on_any_machine():
+    """The examples are a real run of the lab from its own setup. The short forms, a CMD-SHELL test,
+    another port, `:true` and CRLF pass. Each requirement left out or loosened doesn't."""
+    module = _module("capstone-the-bay-as-one-system")
+    examples = [box.example for box in module.lab.boxes]
+    file, config, ran, locked = examples
+    assert _passes(module, examples)
+
+    def changed(text, old, new, count=-1):
+        assert old in text, old
+        return text.replace(old, new, count)
+
+    shell_test = changed(
+        config,
+        "        - CMD\n        - pg_isready\n        - -h\n        - 127.0.0.1\n        - -U\n        - bay\n",
+        "        - CMD-SHELL\n        - pg_isready -h 127.0.0.1 -U bay\n",
+    )
+    assert _passes(
+        module,
+        [
+            changed(file, "POSTGRES_USER: \"bay\"\n      POSTGRES_PASSWORD: ", "- POSTGRES_USER=bay\n      - POSTGRES_PASSWORD=").replace("\n", "\r\n"),
+            changed(shell_test, 'published: "8766"', 'published: "9766"').replace("\n", "\r\n"),
+            ran.replace("\n", "\r\n"),
+            changed(locked, "[no-new-privileges]", "[no-new-privileges:true]"),
+        ],
+    )
+
+    def fails(box, text):
+        pasted = list(examples)
+        pasted[box] = text
+        return not _passes(module, pasted)
+
+    assert fails(0, changed(file, "PGPASSWORD: ${BAY_DB_PASSWORD:?set it in .env}", "PGPASSWORD: k-77-green", 1))
+    assert fails(0, changed(file, ":?set it in .env", ""))
+    assert fails(0, re.sub(r"(?m)^\s*#.*\n", "", file))  # no reason given for records
+    assert _passes(module, [file + "# PGPASSWORD: comes from .env\n", config, ran, locked])
+    long_mount = changed(config, "      - bind:\n          create_host_path: true\n        read_only: true", "      - read_only: true")
+    assert _passes(module, [file, long_mount, ran, changed(locked, "user=hold", "user=hold:hold")])
+    assert fails(1, changed(config, "        - -h\n        - 127.0.0.1\n", ""))  # asks over the socket
+    records_end = "    image: postgres:16.15-alpine\n    networks:\n      store: null\n    restart: unless-stopped\n"
+    ports = '    ports:\n      - host_ip: 127.0.0.1\n        mode: ingress\n        protocol: tcp\n        published: "5432"\n        target: 5432\n'
+    assert fails(1, changed(config, records_end, records_end.replace("    restart", ports + "    restart")))
+    assert fails(1, changed(config, records_end, records_end.replace("      store: null\n", "      front: null\n      store: null\n")))
+    assert fails(1, changed(config, records_end, records_end.replace("      store: null\n", "      store: null\n      zone: null\n")))
+    assert fails(1, changed(config, "      front: null\n      store: null\n", "      default: null\n      store: null\n"))
+    assert fails(1, changed(config, "        read_only: true\n", ""))  # ./bay mounted writable
+    assert fails(1, changed(config, "interval: 2s", "interval: 30s")) and fails(1, changed(config, "interval: 5s", "interval: 30s"))
+    assert fails(1, changed(config, "    internal: true\n", ""))
+    assert fails(1, changed(config, "service_healthy", "service_started"))
+    assert fails(1, changed(config, "service_completed_successfully", "service_started"))
+    assert fails(1, changed(config, "/healthz", "/crates"))
+    assert fails(1, changed(config, "host_ip: 127.0.0.1\n        ", ""))
+    assert fails(1, changed(config, "target: /var/lib/postgresql/data", "target: /var/lib/postgresql"))
+    assert fails(2, changed(ran, "tables Exited (0)", "tables Exited (3)"))
+    assert fails(2, changed(ran, "seconds (healthy)", "seconds (health: starting)"))
+    assert fails(3, re.sub(r"(?m)^T-100.*\n", "", locked))  # the volume went, or was never mounted
+    assert fails(3, changed(locked, "user=hold read-only=true", "user=hold read-only=false"))
+    assert fails(3, changed(locked, "user=postgres", "user="))
+    assert fails(3, changed(locked, "restart=no", "restart=unless-stopped"))
+    assert fails(3, changed(locked, "restart=unless-stopped", "restart=no", 1))  # records
+
+
+def test_module_06s_setup_leaves_the_file_to_the_learner():
+    """It gives the scanner, its image and run 33's crates, and neither compose.yaml nor .env. The
+    crates are the ones every earlier unit scanned, and the image is locked down as Unit 2.3 taught."""
+    setup = _module("capstone-the-bay-as-one-system").lab.setup
+    assert "compose" not in setup and ".env" not in setup and "#" not in setup
+    scanned = _module("capstone-harden-the-scanner").lab.setup
+    crates = re.findall(r"\('(C-\d+)', '(\w)', ([\d.]+), '([^']+)'\)", setup)
+    assert crates == re.findall(r'"crate": "(C-\d+)".*?"deck": "(\w)", "mass": ([\d.]+), "consigned_by": "([^"]+)"', scanned)
+    assert len(crates) == 4 and "IF NOT EXISTS" in setup and "ON CONFLICT DO NOTHING" in setup
+    assert "USER hold" in setup and 'CMD ["python", "scanner.py"]' in setup and "signal.SIGTERM" in setup

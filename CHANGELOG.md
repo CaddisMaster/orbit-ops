@@ -24,6 +24,9 @@ and why it matters, not what the diff says.
 - Unit 2.4 module 05: *More than one file* (#528), with the unit's clue. `compose.override.yaml`, which
   Compose loads without being asked, reading what will really run with `docker compose config`, `-f`
   and the order files merge in, and `profiles:` for services that run only when asked for.
+- Unit 2.4 module 06: *Capstone: the bay as one system* (#529), which completes the unit and Track 2. One
+  `compose.yaml` for the hold scanner, its database and the job that sets it up, with Unit 2.3's
+  hardening written as Compose keys, and a review from Claude.
 
 ### Changed
 - *Docker Compose* now opens after *Dockerfile hardening*, not straight after *Docker fundamentals*
