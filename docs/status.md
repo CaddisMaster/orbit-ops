@@ -181,6 +181,7 @@ sessions are in [`status-archive.md`](status-archive.md), moved there unchanged 
 
 | Version | Date | Highlights |
 |---|---|---|
+| 0.18.0 | 2026-12-29 | Unit 2.4 *Docker Compose* complete (6 labs on the learner's own Docker, the hidden override file as the manifest thread's clue, a capstone Claude can review, *Bay Choreographer*), which finishes Track 2; the unit now opens after *Dockerfile hardening*. No migrations |
 | 0.17.0 | 2026-12-28 | Unit 2.3 *Dockerfile hardening* complete (6 labs on the learner's own Docker, the manifest thread's `fab`/root clue, a capstone Claude can review, *Hull Reinforced*); the bay's 09-28 fabricator runs as `fab` (#502); dependency updates, `anthropic` 2.25 (#515, #521). No migrations |
 | 0.16.0 | 2026-12-08 | The room comes back online with progress: dark on emergency lighting, Life Support's lights, Cargo's freighter outside the window, Fleet Command's stages drawn ahead of Unit 3 (#469, #498); Track 2's unit emblems (#468). No migrations |
 | 0.15.0 | 2026-12-07 | Unit 2.2 *Docker fundamentals* complete (10 modules, labs on the learner's own Docker, clues 1 and 2, a capstone Claude can review); quiz options reordered so the right answer moves (#418); a Mac zsh note (#429); Git before Python (#441); `anthropic` 2.17 and other updates (#479, #481, #483, #484). Migration `0011`, rehearsed on that day's production dump |
@@ -206,6 +207,31 @@ sessions are in [`status-archive.md`](status-archive.md), moved there unchanged 
 | 0.1.0 | 2026-10-08 | Skeleton live at learn.seandesmet.com; pipeline proven end to end; app on `orbit_app` |
 
 ## Sessions
+
+### 2026-12-29: Unit 2.4 modules 04–06 — Track 2 is complete, v0.18.0 in production
+
+- **Sean's decisions:** "merge it and start #528", then "#529"; "merge it and lets cut v0.18.0"; approved the
+  deploy; "close the milestone and lets wrap there".
+- **#534 (closes #527): *Ready, not just started*.** Healthchecks, `depends_on:` conditions, one-off jobs,
+  restart policies. **#535 (closes #528): *More than one file*,** with the clue: `compose.override.yaml` puts the
+  fabricator on `uplink`. The setup unpacks an archive, so the page never names it; `floor` is closed, which
+  makes `uplink` its only way out (`docs/story.md`). **#536 (closes #529): the capstone, with `ai_review`.** Its
+  checks read `docker compose config --no-interpolate`, which leaves `${…}` unfilled, so no password is pasted.
+- **Each was checked** as in Unit 2.3: labs run for real on the VM, reviewed, played as `verify-bot`.
+- **v0.18.0 (run `52596855988`, `d75532f`):** #537 cut it. No migrations, no rehearsal. `backup ok …
+  pre-deploy-20261229-193901.sql.gz (5292 bytes)`, only `web` recreated, `/healthz` 0.18.0, Budget Buddy 200.
+  `web` answered in about 11 s, so v0.17.0's 24 s hasn't repeated. `free -m` not checked. Milestone closed.
+- **Facts found on Compose 5.8:** on an empty volume Postgres first runs a setup server that only answers
+  inside its own container, so `pg_isready` needs `-h 127.0.0.1`; `up --wait` fails when a job nothing depends
+  on finishes, even with exit 0; `config` leaves out `host_ip` for a port published on every address; Postgres
+  can't start with `read_only: true` or `cap_drop: [ALL]`; for a non-root user `CapEff` is zeros either way,
+  so `CapBnd` is the line that shows `cap_drop`.
+- **Gotchas:** a cold start meant to fail must be made slow, or it's a race; volume `d:/path` is a Windows drive.
+- **Not filed:** this repo's own `db` healthcheck runs `pg_isready` without `-h`. It matters only on a first
+  start with an empty volume, and fixing it recreates `db`. Offered to Sean, not answered.
+- **Unreleased on `main`:** nothing.
+- **Next:** plan Unit 3.1 *Pods, Deployments & Services*, the first of the Kubernetes track (no issues yet).
+  #375 (a live hint and lab review) still waits on Sean.
 
 ### 2026-12-28: Dependabot, v0.17.0 in production, Unit 2.4 planned and modules 01–03
 
@@ -271,28 +297,3 @@ sessions are in [`status-archive.md`](status-archive.md), moved there unchanged 
 - **Unreleased on `main`:** Unit 2.3, all six modules, and #502's change to Unit 2.2, plus the two Dependabot
   updates. **Unit 2.3 is complete, so v0.17.0 can go out** (no migrations).
 - **Next:** v0.17.0 on Sean's go; then plan Unit 2.4 *Docker Compose*. #375 still waits on Sean.
-
-### 2026-12-08 (later): Unit 2.3 planned, modules 01–04
-
-- **Sean's decisions:** Unit 2.3's outline as proposed (six labs); module 05 *Health and stopping* over image
-  scanning (that's Unit 4.5's); one clue, in module 03 (who the fabricator images run as), with one shared
-  definition of the bay's images updated everywhere; "merge it and start #N" for each; "merge it and wrap".
-- **Planned:** milestone **v0.17.0 — Dockerfile hardening** (17): #502 (setup) and #503–#508 (modules 01–06).
-- **Merged:** #509 (closes #502: the 2026-09-28 fabricator now runs as `fab` in Unit 2.2 modules 02 and 10,
-  module 02's example re-run; `docs/story.md`'s 2.3 clue row), #510 (closes #503: *Where an image's bytes
-  go*), #511 (#504: *Multi-stage builds*), #512 (#505: *Not as root*, clue 3: `stable` runs as root), #513
-  (#506: *Locked down at run time*). `tests/test_dockerfile_hardening.py` is new.
-- **How each module was checked:** the lab followed from its own setup on the VM's Docker Engine 29.10.0
-  (examples are that run), the Try it run, `content-reviewer` and `/beginner-audit` (both found real check
-  bugs: a multi-line `RUN`, shell-form `CMD`, `chown OWNER` alone, `--memory 128M`, `no-new-privileges:false`),
-  then played as a throwaway `verify-bot`. Claims the reviewers couldn't confirm were tested in throwaway
-  containers, including a Docker 29.10 daemon on the classic store (`docker:29.10.0-dind`, removed after).
-- **Corrected in the writing:** the Docker 29 CLI prints `DISK USAGE`/`CONTENT SIZE` on the classic store too
-  (`CONTENT SIZE` `0B` for local builds); only CLIs before 29 print one `SIZE`.
-- Gotchas: a lesson can't mention `su` in its prose (the
-  console-lacks rule in `test_lesson_needs.py` covers labs too); a `Verified by hand:` line in the PR body is
-  how a lab's "Try it runs on a real Docker" criterion is claimed; YAML single-quoted regexes write a quote as `''`.
-- **Unreleased on `main`:** Unit 2.3 modules 01–04 and #502's change to Unit 2.2. **Hold the release** until
-  #508 (the unit's capstone) merges: a half-written unit's badge would be earned early.
-- **Next:** #507 (*Health and stopping*), then #508 (the capstone, with `ai_review`), then v0.17.0; #375
-  still waits on Sean.

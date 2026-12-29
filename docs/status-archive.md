@@ -4,6 +4,31 @@ Sessions moved out of [`status.md`](status.md) once they were more than three se
 (#259). Moved unchanged, newest first. The standing decisions and the release ledger stay in
 `status.md`, so read that first.
 
+### 2026-12-08 (later): Unit 2.3 planned, modules 01–04
+
+- **Sean's decisions:** Unit 2.3's outline as proposed (six labs); module 05 *Health and stopping* over image
+  scanning (that's Unit 4.5's); one clue, in module 03 (who the fabricator images run as), with one shared
+  definition of the bay's images updated everywhere; "merge it and start #N" for each; "merge it and wrap".
+- **Planned:** milestone **v0.17.0 — Dockerfile hardening** (17): #502 (setup) and #503–#508 (modules 01–06).
+- **Merged:** #509 (closes #502: the 2026-09-28 fabricator now runs as `fab` in Unit 2.2 modules 02 and 10,
+  module 02's example re-run; `docs/story.md`'s 2.3 clue row), #510 (closes #503: *Where an image's bytes
+  go*), #511 (#504: *Multi-stage builds*), #512 (#505: *Not as root*, clue 3: `stable` runs as root), #513
+  (#506: *Locked down at run time*). `tests/test_dockerfile_hardening.py` is new.
+- **How each module was checked:** the lab followed from its own setup on the VM's Docker Engine 29.10.0
+  (examples are that run), the Try it run, `content-reviewer` and `/beginner-audit` (both found real check
+  bugs: a multi-line `RUN`, shell-form `CMD`, `chown OWNER` alone, `--memory 128M`, `no-new-privileges:false`),
+  then played as a throwaway `verify-bot`. Claims the reviewers couldn't confirm were tested in throwaway
+  containers, including a Docker 29.10 daemon on the classic store (`docker:29.10.0-dind`, removed after).
+- **Corrected in the writing:** the Docker 29 CLI prints `DISK USAGE`/`CONTENT SIZE` on the classic store too
+  (`CONTENT SIZE` `0B` for local builds); only CLIs before 29 print one `SIZE`.
+- Gotchas: a lesson can't mention `su` in its prose (the
+  console-lacks rule in `test_lesson_needs.py` covers labs too); a `Verified by hand:` line in the PR body is
+  how a lab's "Try it runs on a real Docker" criterion is claimed; YAML single-quoted regexes write a quote as `''`.
+- **Unreleased on `main`:** Unit 2.3 modules 01–04 and #502's change to Unit 2.2. **Hold the release** until
+  #508 (the unit's capstone) merges: a half-written unit's badge would be earned early.
+- **Next:** #507 (*Health and stopping*), then #508 (the capstone, with `ai_review`), then v0.17.0; #375
+  still waits on Sean.
+
 ### 2026-12-08: emblems, the room comes back online, v0.16.0 in production
 
 - **Sean's decisions:** #475, then #468 first; emblems manifest, crate, lockbox and manifold (each from two

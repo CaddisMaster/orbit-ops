@@ -100,12 +100,11 @@ all inside the dev container. Real Postgres, no SQL mocks. Details: `docs/testin
 
 ## Current status
 
-See `docs/status.md`. **v0.17.0** is in production (2026-12-28): Unit 2.3 *Dockerfile hardening*, and dependency
-updates (`anthropic` 2.25); no migrations. On `main`, unreleased: **Unit 2.4 *Docker Compose*, modules 01–03**
-(#524–#526). **Hold the release until module 06 merges**: a half-written unit's badge is earned early and kept.
-Sean edits in VS Code, and droplet steps run from a Mac terminal only (#365). Next: #527 (*Ready, not just
-started*), #528 (the unit's clue), #529 (its capstone), then v0.18.0; #375 (a live hint and lab review on
-production) still waits on Sean.
+See `docs/status.md`. **v0.18.0** is in production (2026-12-29): Unit 2.4 *Docker Compose*, which completes
+Track 2 (Cargo & Fabrication); no migrations. Nothing is unreleased on `main`. **Hold a release while a unit is
+half written**: its badge is earned early and kept. Sean edits in VS Code, and droplet steps run from a Mac
+terminal only (#365). Next: plan Unit 3.1 *Pods, Deployments & Services* (Kubernetes, no issues yet); #375 (a
+live hint and lab review on production) still waits on Sean.
 
 ## Maintainer notes (local only)
 
