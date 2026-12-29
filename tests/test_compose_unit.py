@@ -2,7 +2,10 @@
 Every module is a lab, like Units 2.2 and 2.3's: the learner pastes what their own Docker printed,
 and these tests hold the checks to what any engine and any Compose v2 or later prints."""
 
+import base64
+import io
 import re
+import tarfile
 from pathlib import Path
 
 import pytest
@@ -264,3 +267,73 @@ def test_module_04s_files_say_what_the_lesson_says():
         for name, wait in service.get("depends_on", {}).items():
             assert wait["condition"] in conditions
             assert wait["condition"] != "service_healthy" or "healthcheck" in try_it[name]
+
+
+# --- 05 More than one file (#528) ---------------------------------------------------------------
+@pytest.mark.criterion(528, "Module 05 of Unit 2.4 is complete content")
+def test_module_05_is_complete():
+    module = _module("more-than-one-file")
+    _is_complete_lab(module)
+    assert real_catalog().unit_modules("compose")[4] is module
+
+
+@pytest.mark.criterion(528, "Unit 2.4 module 05's lab checks hold on any machine")
+def test_module_05s_lab_checks_hold_on_any_machine():
+    """The examples are a real run. Other ports, the 09-30 date unquoted, a `run` that prints no
+    progress and CRLF pass. The two `config`s swapped, a file still in place, a list replaced, a
+    changed setting that lost the others, no profile, and a port on every address don't."""
+    module = _module("more-than-one-file")
+    examples = [box.example for box in module.lab.boxes]
+    alone, merged, own, ran = examples
+    assert _passes(module, examples)
+    other = [
+        alone.replace("8088", "9088").replace("\n", "\r\n"),
+        merged.replace('"2026-09-30"', "2026-09-30").replace("\n", "\r\n"),
+        own.replace("8089", "9089").replace("\n", "\r\n"),
+        re.sub(r"(?m)^ Container .*\n", "", ran),
+    ]
+    assert _passes(module, other)
+    probe = "    image: alpine:3.24\n"
+    extra = own.replace(probe, probe + "    init: true\n    labels:\n      purpose: check\n")
+    assert extra != own and _passes(module, [alone, merged, extra, ran])
+
+    def fails(box, text):
+        pasted = list(examples)
+        assert text != pasted[box]
+        pasted[box] = text
+        return not _passes(module, pasted)
+
+    assert fails(0, merged) and fails(1, alone)
+    assert fails(2, own.replace("      floor: null\n  probe", "      floor: null\n      uplink: null\n  probe"))  # still loaded
+    second = own.index("      - mode: ingress", own.index("published"))
+    assert fails(2, own[:second] + own[own.index("  fabricator:") :])  # !override, or the first port edited
+    assert fails(2, own.replace('      BAY: "3"\n', ""))
+    assert fails(2, own[: own.index("  probe:")] + own[own.index("networks:\n  floor:\n    name") :])  # no --profile
+    assert fails(2, own.replace("127.0.0.1", "0.0.0.0", 1))
+    assert fails(2, own.replace("        host_ip: 127.0.0.1\n", "", 1))  # "8089:80": Compose prints no host_ip
+    assert fails(2, own.replace("    command:\n      - wget\n      - -qO-\n      - http://dash/\n", ""))
+    assert fails(3, ran.replace("bay-floor_floor \n", "bay-floor_floor,bay-floor_uplink \n").replace("bay-floor_floor\n", "bay-floor_floor,bay-floor_uplink\n"))
+    assert fails(3, "probe bay-floor_front \n" + ran)  # brought up with the profile
+
+
+def test_module_05s_clue_is_in_the_second_file_and_not_on_the_page():
+    """The archive holds the bay's clean file and the override docs/story.md records. Nothing the
+    learner reads before unpacking it names the network, and the fabricator is Unit 2.2's 09-28 build."""
+    module = _module("more-than-one-file")
+    packed = re.search(r"^echo '([A-Za-z0-9+/=]+)' \| base64 --decode \| tar -xzf -$", module.lab.setup, re.M)[1]
+    with tarfile.open(fileobj=io.BytesIO(base64.b64decode(packed))) as tar:
+        files = {m.name: yaml.safe_load(tar.extractfile(m).read()) for m in tar.getmembers()}
+    assert set(files) == {"compose.yaml", "compose.override.yaml"}
+    bay, override = files["compose.yaml"], files["compose.override.yaml"]
+    assert bay["services"]["fabricator"] == {"image": "meridian/fabricator:2026-09-28", "networks": ["floor"]}
+    assert bay["networks"]["floor"] == {"internal": True} and "uplink" not in bay["networks"]
+    assert override == {
+        "services": {"fabricator": {"labels": {"added-by": "depot-sync", "added-on": "2026-09-30"}, "networks": ["uplink"]}},
+        "networks": {"uplink": None},
+    }
+    raw = (UNIT / "05-more-than-one-file.md").read_text()
+    lesson = raw.split("\n---\n", 1)[1]
+    said = [module.lab.setup, lesson, raw.split("\nlab:")[0].split("title:")[1], *(m.text for m in module.comms.open)]
+    assert not any("uplink" in text or "depot-sync" in text for text in said)
+    build = re.search(r"^echo '[^']+' \| base64 --decode \| docker build -q -t meridian/fabricator:2026-09-28 -$", module.lab.setup, re.M)[0]
+    assert build in _module("images-tags-and-digests").lab.setup

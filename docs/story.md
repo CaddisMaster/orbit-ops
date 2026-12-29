@@ -91,6 +91,13 @@ Module 10's setup rebuilds the same two images if they're gone, so the capstone 
 leftovers. Unit 2.3 module 03's setup always rebuilds both from the same files, so a learner whose 09-28
 image predates #502 gets the one with `fab`. `tests/test_docker.py` holds every copy equal.
 
+**How Unit 2.4's clue stays unspoiled.** Module 05's setup unpacks `compose.yaml` and the override from one
+base64-encoded archive, so the page says neither what the second file adds (`uplink`) nor who signed it. The lesson does teach the
+name `compose.override.yaml`. The bay's `floor` network is
+`internal: true`, which is what makes `uplink`, an ordinary network, a way out. The bay runs the 09-28
+fabricator there, not `stable`, which Mission Control keeps out of service. `tests/test_compose_unit.py`
+holds the archive to this.
+
 ## The clues
 
 | Unit | Module | The clue | What finds it | Status |
@@ -101,7 +108,7 @@ image predates #502 gets the one with `fab`. `tests/test_docker.py` holds every 
 | 2.2 Docker | 02 Images, tags and digests | The bay's runbook says `meridian/fabricator:stable` is the 2026-09-28 build, but `docker images` shows `stable` and `2026-09-28` as two different images, and `stable`'s `org.opencontainers.image.created` label says **2026-09-30**: the tag was moved to a new image that day. The crew react in `lab_done` | `docker images meridian/fabricator` (two IMAGE IDs for what should be one), `docker image inspect --format '{{index .Config.Labels "org.opencontainers.image.created"}}'` on each tag | written (#448) |
 | 2.2 Docker | 10 Capstone: ship the scanner | The replacement `stable` image's `org.opencontainers.image.authors` label is **`depot-sync`** (the 09-28 build's is `fabrication bay`), and `docker history --no-trunc` on `stable` shows a layer adding `/usr/local/bin/sync-agent`, which the 09-28 build's Dockerfile doesn't have. What it does stays sealed. The records go to Mission Control's inquiry with C-323's. The crew react in `lab_done` | `docker image inspect --format` on the labels, `docker history --no-trunc` on `stable` | written (#456) |
 | 2.3 Dockerfile hardening | 03 Not as root | Checking who the bay's images run as: the 2026-09-28 build's user is **`fab`**, and `stable` has none, so it runs as **root**, `sync-agent` and all. What `sync-agent` does stays sealed. The crew react in `lab_done` | `docker image inspect --format '{{.Config.User}}'` on each tag, and `docker run --rm IMAGE id` to show `uid=1000(fab)` against `uid=0(root)` | written (#505) |
-| 2.4 Compose | 05 More than one file | The bay's `compose.yaml` keeps the fabricator on the bay's own network, but the project that runs has it on a second one, **`uplink`**. It comes from a `compose.override.yaml` nobody mentioned, labelled **2026-09-30** and **`depot-sync`**, which Compose loads without being asked. What `sync-agent` sends, and where, stays sealed: no address is named. The crew react in `lab_done` | `docker compose config` against `docker compose -f compose.yaml config`, then reading the second file | planned (#528) |
+| 2.4 Compose | 05 More than one file | The bay's `compose.yaml` keeps the fabricator on the bay's own network, but the project that runs has it on a second one, **`uplink`**. It comes from a `compose.override.yaml` nobody mentioned, labelled **2026-09-30** and **`depot-sync`**, which Compose loads without being asked. What `sync-agent` sends, and where, stays sealed: no address is named. The crew react in `lab_done` | `docker compose config` against `docker compose -f compose.yaml config`, then reading the second file | written (#528) |
 
 The modules between them stay ordinary fabrication-bay jobs, with a line or two of comms at most.
 Use only the dates and names in the Life Support section above, and put any new outside address in
