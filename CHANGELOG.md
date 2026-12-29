@@ -6,6 +6,17 @@ and why it matters, not what the diff says.
 
 ## [Unreleased]
 
+## [0.18.0] — 2026-12-29
+
+Unit 2.4 *Docker Compose*, complete in six modules with labs on the learner's own Docker, one manifest
+clue and a capstone Claude can review: one file for a whole system, services that find each other,
+settings and data, starting in the right order, and more than one file. It finishes the Cargo &
+Fabrication deck.
+
+**Server:** no migrations, no new env vars, and `docker-compose.yml`, the Dockerfile, `app/` and the
+dependencies are unchanged, so the log should show only `web` recreated. #375 (a live hint and lab
+review) is still to run, on `anthropic` 2.25.
+
 ### Added
 - Unit 2.4 module 01: *One file for the bay* (#524), the first module of *Docker Compose*. Turning
   `docker run` commands into a `compose.yaml`, just enough YAML to write one, what a project is and how
@@ -26,7 +37,7 @@ and why it matters, not what the diff says.
   and the order files merge in, and `profiles:` for services that run only when asked for.
 - Unit 2.4 module 06: *Capstone: the bay as one system* (#529), which completes the unit and Track 2. One
   `compose.yaml` for the hold scanner, its database and the job that sets it up, with Unit 2.3's
-  hardening written as Compose keys, and a review from Claude.
+  hardening written as Compose keys, and a review from Claude. Finishing it earns *Bay Choreographer*.
 
 ### Changed
 - *Docker Compose* now opens after *Dockerfile hardening*, not straight after *Docker fundamentals*
