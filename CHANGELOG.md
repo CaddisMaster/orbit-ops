@@ -21,6 +21,9 @@ and why it matters, not what the diff says.
 - Unit 2.4 module 04: *Ready, not just started* (#527). A healthcheck in the file, `depends_on:` with
   a condition so services start in an order that works, jobs that must finish first, `docker compose
   run --rm`, `up --wait` and `restart:`, and why Postgres's own `pg_isready` can say ready too soon.
+- Unit 2.4 module 05: *More than one file* (#528), with the unit's clue. `compose.override.yaml`, which
+  Compose loads without being asked, reading what will really run with `docker compose config`, `-f`
+  and the order files merge in, and `profiles:` for services that run only when asked for.
 
 ### Changed
 - *Docker Compose* now opens after *Dockerfile hardening*, not straight after *Docker fundamentals*
